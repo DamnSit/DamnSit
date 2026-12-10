@@ -13,929 +13,396 @@
 <style>
   button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2rem; }
   body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
-
   :root{
-    --bg:#050607;
-    --bg-2:#0a0d0b;
-    --panel:rgba(10,14,11,.72);
-    --panel-solid:#0b0f0c;
-    --line:rgba(0,255,102,.22);
-    --line-soft:rgba(255,255,255,.09);
-    --acid:#00ff66;
-    --acid-bright:#5cff9d;
-    --acid-dim:#00cc52;
-    --violet:#8b5cf6;
-    --cyan:#22d3ee;
-    --text:#eef7f0;
-    --muted:#9db3a4;
-    --muted-2:#6f8577;
-    --radius:18px;
-    --font-display:"Unbounded", system-ui, sans-serif;
-    --font-body:"Outfit", system-ui, sans-serif;
-    --font-mono:"JetBrains Mono", ui-monospace, monospace;
+    --bg:#030604; --panel:rgba(8,14,10,.58); --line:rgba(0,255,102,.28); --line-soft:rgba(255,255,255,.09);
+    --acid:#00ff66; --acid-bright:#7dffb0; --acid-dim:#00cc52; --violet:#a78bfa; --cyan:#22d3ee;
+    --text:#f2fbf4; --muted:#a7bfae; --muted-2:#718676; --radius:20px;
+    --font-display:"Unbounded",system-ui,sans-serif; --font-body:"Outfit",system-ui,sans-serif; --font-mono:"JetBrains Mono",ui-monospace,monospace;
   }
-  *{ box-sizing:border-box; }
-  html{ scroll-behavior:smooth; }
-  html,body{ background:var(--bg); }
-  body{
-    margin:0; color:var(--text); font-family:var(--font-body);
-    overflow-x:hidden; -webkit-font-smoothing:antialiased;
-  }
-  ::selection{ background:var(--acid); color:#021207; }
-  a{ color:inherit; }
-  :focus-visible{ outline:2px solid var(--acid); outline-offset:3px; border-radius:6px; }
+  *{box-sizing:border-box} html{scroll-behavior:smooth} html,body{background:var(--bg)}
+  body{margin:0;color:var(--text);font-family:var(--font-body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--acid);color:#021207} a{color:inherit}
+  :focus-visible{outline:2px solid var(--acid);outline-offset:3px;border-radius:6px}
+  ::-webkit-scrollbar{width:10px} ::-webkit-scrollbar-track{background:#050807} ::-webkit-scrollbar-thumb{background:#173626;border-radius:99px;border:2px solid #050807}
 
-  /* ---------- WebGL stage ---------- */
-  #gl{
-    position:fixed; inset:0; width:100%; height:100%;
-    z-index:0; display:block;
-  }
-  .stage-shade{
-    position:fixed; inset:0; z-index:1; pointer-events:none;
-    background:
-      radial-gradient(1100px 620px at 78% -10%, rgba(0,255,102,.10), transparent 60%),
-      radial-gradient(900px 700px at -10% 110%, rgba(139,92,246,.12), transparent 60%),
-      linear-gradient(180deg, rgba(5,6,7,.30) 0%, rgba(5,6,7,.08) 34%, rgba(5,6,7,.55) 78%, rgba(5,6,7,.92) 100%);
-  }
-  .scanlines{
-    position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.5; mix-blend-mode:overlay;
-    background:repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px);
-  }
-  .fallback-note{
-    position:fixed; left:16px; bottom:16px; z-index:3; display:none;
-    font-family:var(--font-mono); font-size:.72rem; color:var(--muted);
-    background:var(--panel); border:1px solid var(--line-soft); padding:.5rem .7rem; border-radius:10px;
-  }
-  .fallback-note.show{ display:block; }
+  #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+  /* Light touch only — let the shader be the hero, don't bury it under black */
+  .stage-shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(3,6,4,.42) 0%,rgba(3,6,4,0) 26%,rgba(3,6,4,0) 58%,rgba(3,6,4,.66) 88%,rgba(3,6,4,.88) 100%)}
+  #cursorGlow{position:fixed;z-index:2;width:640px;height:640px;left:0;top:0;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(0,255,102,.13) 0%,rgba(34,211,238,.06) 38%,transparent 68%);mix-blend-mode:screen;filter:blur(6px)}
+  .fallback-note{position:fixed;left:16px;bottom:16px;z-index:3;display:none;font-family:var(--font-mono);font-size:.72rem;color:var(--muted);background:var(--panel);border:1px solid var(--line-soft);padding:.5rem .7rem;border-radius:10px}
+  .fallback-note.show{display:block}
+  main,footer{position:relative;z-index:4}
+  .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
 
-  main, footer{ position:relative; z-index:4; }
-  .wrap{ width:min(1180px, 100% - 40px); margin-inline:auto; }
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:20;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);background:linear-gradient(180deg,rgba(3,6,4,.66),rgba(3,6,4,.22));border-bottom:1px solid rgba(255,255,255,.06)}
+  .topbar-in{width:min(1180px,100% - 40px);margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem 0}
+  .live-dot{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+  .live-dot i{width:8px;height:8px;border-radius:50%;background:var(--acid);box-shadow:0 0 14px var(--acid),0 0 34px rgba(0,255,102,.6);animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.6);opacity:.5}}
+  .topnav{display:flex;gap:.25rem}
+  .topnav a{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);text-decoration:none;padding:.55rem .8rem;border-radius:999px;min-height:36px;display:inline-flex;align-items:center;transition:all .18s}
+  .topnav a:hover{color:#04170c;background:var(--acid);font-weight:700}
+  @media(max-width:640px){.topnav a{padding:.55rem .5rem;font-size:.72rem}.live-dot span{display:none}}
 
-  /* ---------- Top bar ---------- */
-  .topbar{
-    position:fixed; top:0; left:0; right:0; z-index:20;
-    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-    background:linear-gradient(180deg, rgba(5,6,7,.78), rgba(5,6,7,.38));
-    border-bottom:1px solid rgba(255,255,255,.06);
-  }
-  .topbar-in{
-    width:min(1180px, 100% - 40px); margin-inline:auto;
-    display:flex; align-items:center; justify-content:space-between; gap:1rem;
-    padding:.65rem 0;
-  }
-  .live-dot{ display:inline-flex; align-items:center; gap:.5rem; font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; }
-  .live-dot i{ width:8px; height:8px; border-radius:50%; background:var(--acid); box-shadow:0 0 12px var(--acid); animation:pulse 1.8s ease-in-out infinite; }
-  @keyframes pulse{ 0%,100%{ transform:scale(1); opacity:1;} 50%{ transform:scale(.65); opacity:.55;} }
-  .topnav{ display:flex; gap:.25rem; }
-  .topnav a{
-    font-family:var(--font-mono); font-size:.78rem; color:var(--muted); text-decoration:none;
-    padding:.55rem .8rem; border-radius:999px; min-height:36px; display:inline-flex; align-items:center;
-  }
-  .topnav a:hover{ color:var(--acid-bright); background:rgba(0,255,102,.08); }
-  @media (max-width:640px){ .topnav a{ padding:.55rem .5rem; font-size:.72rem; } .live-dot span{ display:none; } }
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:7.5rem 0 3.5rem}
+  .hero-badge{display:inline-flex;align-items:center;gap:.6rem;align-self:flex-start;font-family:var(--font-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--acid-bright);border:1px solid var(--line);background:rgba(0,20,10,.42);backdrop-filter:blur(12px);padding:.55rem 1rem;border-radius:999px;margin-bottom:1.7rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 34px rgba(0,0,0,.35)}
+  .hero-badge b{color:var(--text)}
+  h1{font-family:var(--font-display);font-weight:900;line-height:.92;letter-spacing:-.015em;font-size:clamp(3.4rem,13vw,10rem);margin:0;text-transform:uppercase}
+  h1 .fill{background:linear-gradient(100deg,#fff 5%,#d9ffe6 28%,var(--acid-bright) 48%,var(--acid) 60%,var(--cyan) 88%,var(--violet) 110%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s ease-in-out infinite alternate;filter:drop-shadow(0 0 26px rgba(0,255,102,.28))}
+  @keyframes shine{from{background-position:0% 0}to{background-position:90% 0}}
+  h1 .hollow{color:transparent;-webkit-text-stroke:2px rgba(125,255,176,.95);text-shadow:0 0 60px rgba(0,255,102,.35)}
+  .type-row{margin-top:1.6rem;font-family:var(--font-mono);font-size:clamp(1rem,2.6vw,1.45rem);color:var(--acid-bright);min-height:1.6em;display:flex;align-items:baseline;gap:.15rem;flex-wrap:wrap;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+  .type-row .prompt{color:var(--violet);font-weight:800;margin-right:.55rem}
+  .caret{display:inline-block;width:.62em;height:1.05em;background:var(--acid);margin-left:.15rem;transform:translateY(.18em);animation:blink 1s steps(1) infinite;box-shadow:0 0 16px rgba(0,255,102,.9)}
+  @keyframes blink{50%{opacity:0}}
+  .hero-sub{margin:1.3rem 0 0;max-width:640px;font-size:clamp(1.04rem,2vw,1.24rem);line-height:1.65;color:#d7e9dc;font-weight:300;text-shadow:0 2px 16px rgba(0,0,0,.75)}
+  .hero-sub strong{color:#fff;font-weight:600}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2.1rem}
+  .btn{display:inline-flex;align-items:center;gap:.55rem;text-decoration:none;font-family:var(--font-mono);font-weight:700;font-size:.9rem;padding:.85rem 1.45rem;min-height:48px;border-radius:999px;border:1px solid transparent;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn-acid{background:linear-gradient(135deg,#5cff9d,var(--acid) 55%,#00d654);color:#02150a;box-shadow:0 10px 38px rgba(0,255,102,.42),inset 0 1px 0 rgba(255,255,255,.55)}
+  .btn-acid:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 18px 52px rgba(0,255,102,.6)}
+  .btn-ghost{border-color:rgba(255,255,255,.26);color:var(--text);background:rgba(4,10,6,.38);backdrop-filter:blur(12px)}
+  .btn-ghost:hover{transform:translateY(-2px);border-color:var(--acid);color:var(--acid-bright)}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:.55rem 1.6rem;margin-top:2.4rem;font-family:var(--font-mono);font-size:.78rem;color:var(--muted);text-shadow:0 1px 10px rgba(0,0,0,.8)}
+  .hero-meta span b{color:var(--text)} .hero-meta .k{color:var(--acid);margin-right:.4rem}
 
-  /* ---------- Hero ---------- */
-  .hero{
-    min-height:100svh; display:flex; flex-direction:column; justify-content:center;
-    padding:7.5rem 0 3.5rem;
-  }
-  .hero-badge{
-    display:inline-flex; align-items:center; gap:.6rem; align-self:flex-start;
-    font-family:var(--font-mono); font-size:.74rem; letter-spacing:.12em; text-transform:uppercase;
-    color:var(--acid-bright); border:1px solid var(--line); background:rgba(0,255,102,.06);
-    padding:.5rem .9rem; border-radius:999px; margin-bottom:1.6rem;
-  }
-  .hero-badge b{ color:var(--text); font-weight:600; }
-  h1{
-    font-family:var(--font-display); font-weight:900; line-height:.94; letter-spacing:-.01em;
-    font-size:clamp(3.1rem, 12.5vw, 9.2rem); margin:0; text-transform:uppercase;
-    color:var(--text);
-    text-shadow:0 0 44px rgba(0,255,102,.20);
-  }
-  h1 .glitch{ position:relative; display:inline-block; color:transparent; -webkit-text-stroke:2px var(--acid); text-shadow:none; }
-  h1 .fill{ background:linear-gradient(92deg, #fff 10%, var(--acid-bright) 48%, var(--acid) 62%, var(--cyan) 105%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .type-row{
-    margin-top:1.5rem; font-family:var(--font-mono); font-size:clamp(1rem, 2.6vw, 1.45rem);
-    color:var(--acid-bright); min-height:1.6em; display:flex; align-items:baseline; gap:.15rem; flex-wrap:wrap;
-  }
-  .type-row .prompt{ color:var(--violet); font-weight:800; margin-right:.55rem; }
-  .caret{ display:inline-block; width:.62em; height:1.05em; background:var(--acid); margin-left:.15rem; transform:translateY(.18em); animation:blink 1s steps(1) infinite; box-shadow:0 0 14px rgba(0,255,102,.8); }
-  @keyframes blink{ 50%{ opacity:0; } }
-  .hero-sub{
-    margin:1.3rem 0 0; max-width:620px; font-size:clamp(1.02rem, 2vw, 1.22rem);
-    line-height:1.65; color:#c9dcd0; font-weight:300;
-  }
-  .hero-sub strong{ color:#fff; font-weight:600; }
-  .hero-cta{ display:flex; flex-wrap:wrap; gap:.8rem; margin-top:2.1rem; }
-  .btn{
-    display:inline-flex; align-items:center; gap:.55rem; text-decoration:none;
-    font-family:var(--font-mono); font-weight:600; font-size:.9rem;
-    padding:.85rem 1.4rem; min-height:48px; border-radius:999px; border:1px solid transparent;
-    transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
-  }
-  .btn svg{ width:18px; height:18px; flex:none; }
-  .btn-acid{ background:var(--acid); color:#02150a; box-shadow:0 8px 34px rgba(0,255,102,.35); }
-  .btn-acid:hover{ transform:translateY(-2px); box-shadow:0 14px 42px rgba(0,255,102,.5); }
-  .btn-ghost{ border-color:rgba(255,255,255,.22); color:var(--text); background:rgba(255,255,255,.04); backdrop-filter:blur(8px); }
-  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--acid); color:var(--acid-bright); }
-  .hero-meta{
-    display:flex; flex-wrap:wrap; gap:.55rem 1.6rem; margin-top:2.4rem;
-    font-family:var(--font-mono); font-size:.78rem; color:var(--muted);
-  }
-  .hero-meta span b{ color:var(--text); font-weight:600; }
-  .hero-meta .k{ color:var(--acid-dim); margin-right:.4rem; }
+  .lab{margin-top:3.2rem;border:1px solid rgba(255,255,255,.13);border-radius:var(--radius);background:linear-gradient(160deg,rgba(16,26,19,.62),rgba(5,9,6,.55));backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);padding:1.15rem 1.25rem 1.25rem;box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+  .lab-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+  .lab-title{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--text);display:flex;align-items:center;gap:.6rem}
+  .lab-title::before{content:"";width:9px;height:9px;background:var(--acid);border-radius:2px;box-shadow:0 0 12px var(--acid)}
+  .lab-title small{color:var(--muted-2);letter-spacing:.03em;text-transform:none;font-size:.72rem}
+  .lab-actions{display:flex;gap:.5rem}
+  .chip-btn{font-family:var(--font-mono);font-size:.76rem;font-weight:600;cursor:pointer;color:var(--muted);background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:999px;padding:.5rem .95rem;min-height:38px;transition:all .16s}
+  .chip-btn:hover{color:var(--text);border-color:rgba(255,255,255,.35);transform:translateY(-1px)}
+  .chip-btn[aria-pressed="true"]{background:linear-gradient(135deg,#5cff9d,var(--acid));color:#02150a;border-color:var(--acid);box-shadow:0 6px 24px rgba(0,255,102,.4);font-weight:800}
+  .presets{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.1rem}
+  .sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem 1.6rem}
+  @media(max-width:720px){.sliders{grid-template-columns:1fr}}
+  .slider label{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.45rem}
+  .slider label output{color:var(--acid-bright)}
+  input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;margin:0}
+  input[type="range"]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--acid-dim),rgba(255,255,255,.14))}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;margin-top:-7px;background:#04170c;border:2px solid var(--acid);box-shadow:0 0 14px rgba(0,255,102,.8)}
+  input[type="range"]::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.16)}
+  input[type="range"]::-moz-range-progress{height:4px;border-radius:4px;background:var(--acid-dim)}
+  input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#04170c;border:2px solid var(--acid);box-shadow:0 0 14px rgba(0,255,102,.8)}
+  .lab-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+  .toggle{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--font-mono);font-size:.76rem;color:var(--muted);cursor:pointer;min-height:38px}
+  .toggle input{-webkit-appearance:none;appearance:none;margin:0;cursor:pointer;width:44px;height:24px;min-height:24px;border-radius:999px;flex:none;border:1px solid var(--line-soft);background:rgba(255,255,255,.06);position:relative;transition:background .18s,border-color .18s}
+  .toggle input::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#8fa398;transition:left .18s,background .18s}
+  .toggle input:checked{background:rgba(0,255,102,.2);border-color:var(--acid)}
+  .toggle input:checked::after{left:22px;background:var(--acid);box-shadow:0 0 10px rgba(0,255,102,.8)}
+  .fps{font-family:var(--font-mono);font-size:.72rem;color:var(--muted-2)} .fps b{color:var(--acid-bright)}
 
-  /* ---------- Shader Lab dock ---------- */
-  .lab{
-    margin-top:3rem; border:1px solid var(--line-soft); border-radius:var(--radius);
-    background:var(--panel); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-    padding:1.1rem 1.2rem 1.2rem; box-shadow:0 24px 60px rgba(0,0,0,.45);
-  }
-  .lab-head{ display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
-  .lab-title{ font-family:var(--font-mono); font-size:.8rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text); display:flex; align-items:center; gap:.6rem; }
-  .lab-title::before{ content:""; width:9px; height:9px; background:var(--acid); border-radius:2px; box-shadow:0 0 10px var(--acid); }
-  .lab-title small{ color:var(--muted-2); letter-spacing:.05em; text-transform:none; font-size:.72rem; }
-  .lab-actions{ display:flex; gap:.5rem; }
-  .chip-btn{
-    font-family:var(--font-mono); font-size:.76rem; font-weight:600; cursor:pointer;
-    color:var(--muted); background:rgba(255,255,255,.04); border:1px solid var(--line-soft);
-    border-radius:999px; padding:.5rem .95rem; min-height:38px;
-    transition:all .15s ease;
-  }
-  .chip-btn:hover{ color:var(--text); border-color:rgba(255,255,255,.3); }
-  .chip-btn[aria-pressed="true"]{ background:var(--acid); color:#02150a; border-color:var(--acid); box-shadow:0 4px 20px rgba(0,255,102,.35); }
-  .presets{ display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.1rem; }
-  .sliders{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem 1.6rem; }
-  @media (max-width:720px){ .sliders{ grid-template-columns:1fr; } }
-  .slider label{
-    display:flex; justify-content:space-between; font-family:var(--font-mono);
-    font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:.45rem;
-  }
-  .slider label output{ color:var(--acid-bright); }
-  input[type="range"]{
-    -webkit-appearance:none; appearance:none; width:100%; height:26px; background:transparent; cursor:pointer; margin:0;
-  }
-  input[type="range"]::-webkit-slider-runnable-track{ height:4px; border-radius:4px; background:linear-gradient(90deg, var(--acid-dim), rgba(255,255,255,.14)); }
-  input[type="range"]::-webkit-slider-thumb{
-    -webkit-appearance:none; width:18px; height:18px; border-radius:50%; margin-top:-7px;
-    background:#04170c; border:2px solid var(--acid); box-shadow:0 0 12px rgba(0,255,102,.7);
-  }
-  input[type="range"]::-moz-range-track{ height:4px; border-radius:4px; background:rgba(255,255,255,.16); }
-  input[type="range"]::-moz-range-progress{ height:4px; border-radius:4px; background:var(--acid-dim); }
-  input[type="range"]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%; background:#04170c; border:2px solid var(--acid); box-shadow:0 0 12px rgba(0,255,102,.7); }
-  .lab-foot{ display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-top:1rem; }
-  .toggle{ display:inline-flex; align-items:center; gap:.6rem; font-family:var(--font-mono); font-size:.76rem; color:var(--muted); cursor:pointer; min-height:38px; }
-  .toggle input{
-    -webkit-appearance:none; appearance:none; margin:0; cursor:pointer;
-    width:44px; height:24px; min-height:24px; border-radius:999px; flex:none;
-    border:1px solid var(--line-soft); background:rgba(255,255,255,.06);
-    position:relative; transition:background .18s ease, border-color .18s ease;
-  }
-  .toggle input::after{ content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%; background:#8fa398; transition:left .18s ease, background .18s ease; }
-  .toggle input:checked{ background:rgba(0,255,102,.18); border-color:var(--acid); }
-  .toggle input:checked::after{ left:22px; background:var(--acid); box-shadow:0 0 10px rgba(0,255,102,.8); }
-  .fps{ font-family:var(--font-mono); font-size:.72rem; color:var(--muted-2); }
-  .fps b{ color:var(--acid-bright); font-weight:600; }
+  .marquee{border-block:1px solid var(--line-soft);background:rgba(3,6,4,.5);backdrop-filter:blur(10px);overflow:hidden;padding:.85rem 0;position:relative;z-index:4}
+  .marquee-track{display:flex;width:max-content;animation:scrollX 26s linear infinite}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  .marquee-track span{font-family:var(--font-display);font-weight:700;font-size:.86rem;letter-spacing:.22em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(0,255,102,.6);padding:0 1.4rem;white-space:nowrap}
+  .marquee-track span.solid{color:var(--acid);-webkit-text-stroke:0}
+  @keyframes scrollX{to{transform:translateX(-50%)}}
 
-  /* ---------- Marquee ---------- */
-  .marquee{
-    border-block:1px solid var(--line-soft); background:rgba(5,6,7,.55); backdrop-filter:blur(8px);
-    overflow:hidden; padding:.85rem 0; position:relative; z-index:4;
-  }
-  .marquee-track{ display:flex; gap:0; width:max-content; animation:scrollX 26s linear infinite; }
-  .marquee:hover .marquee-track{ animation-play-state:paused; }
-  .marquee-track span{
-    font-family:var(--font-display); font-weight:700; font-size:.86rem; letter-spacing:.22em;
-    text-transform:uppercase; color:transparent; -webkit-text-stroke:1px rgba(0,255,102,.55);
-    padding:0 1.4rem; white-space:nowrap;
-  }
-  .marquee-track span.solid{ color:var(--acid); -webkit-text-stroke:0; }
-  @keyframes scrollX{ to{ transform:translateX(-50%); } }
+  section{padding:5.2rem 0 0}
+  .sec-head{display:flex;align-items:baseline;gap:1.1rem;margin-bottom:2rem;flex-wrap:wrap}
+  .sec-index{font-family:var(--font-mono);color:var(--acid);font-size:.85rem;font-weight:800}
+  h2{font-family:var(--font-display);font-weight:700;font-size:clamp(1.55rem,4.4vw,2.5rem);margin:0;line-height:1.08;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+  .sec-head p{width:100%;color:var(--muted);margin:.2rem 0 0;max-width:560px;line-height:1.6;font-weight:300;font-size:1.02rem}
+  .about-grid{display:grid;grid-template-columns:1.25fr .85fr;gap:1.4rem;align-items:stretch}
+  @media(max-width:860px){.about-grid{grid-template-columns:1fr}}
+  .terminal{background:rgba(3,8,5,.88);border:1px solid rgba(0,255,102,.3);border-radius:var(--radius);overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  .term-bar{display:flex;align-items:center;gap:.45rem;padding:.7rem 1rem;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.07)}
+  .term-bar i{width:11px;height:11px;border-radius:50%} .term-bar .r{background:#ff5f57}.term-bar .y{background:#febc2e}.term-bar .g{background:#28c840}
+  .term-bar span{margin-left:.6rem;font-family:var(--font-mono);font-size:.74rem;color:var(--muted)}
+  .term-body{padding:1.2rem 1.25rem 1.4rem;font-family:var(--font-mono);font-size:.86rem;line-height:1.85;min-height:308px}
+  .term-body .cmd{color:#fff}.term-body .cmd::before{content:"$ ";color:var(--acid);font-weight:800}
+  .term-body .out{color:var(--muted);white-space:pre-wrap}.term-body .out b{color:var(--acid-bright)}.term-body .vio{color:#c4b5fd}
+  .fact-stack{display:flex;flex-direction:column;gap:1rem}
+  .fact{flex:1;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--panel);backdrop-filter:blur(14px);padding:1.15rem 1.25rem;display:flex;flex-direction:column;justify-content:center;gap:.25rem}
+  .fact .k{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--acid)}
+  .fact .v{font-family:var(--font-display);font-weight:700;font-size:1.18rem}
+  .fact .d{color:var(--muted);font-size:.92rem;line-height:1.5;font-weight:300}
+  .featured{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+  @media(max-width:960px){.featured{grid-template-columns:1fr}}
+  .card{position:relative;border:1px solid var(--line-soft);border-radius:var(--radius);background:linear-gradient(165deg,rgba(14,22,17,.82),rgba(5,9,6,.78));backdrop-filter:blur(14px);padding:1.5rem;text-decoration:none;display:flex;flex-direction:column;gap:.7rem;overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s;transform-style:preserve-3d;will-change:transform}
+  .card::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .25s;pointer-events:none;background:radial-gradient(420px 240px at var(--mx,50%) var(--my,0%),rgba(0,255,102,.16),transparent 65%)}
+  .card:hover{transform:translateY(-5px);border-color:rgba(0,255,102,.55);box-shadow:0 24px 55px rgba(0,0,0,.5)}
+  .card:hover::before{opacity:1}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+  .card-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none;background:rgba(0,255,102,.09);border:1px solid rgba(0,255,102,.3);color:var(--acid)}
+  .card-icon svg{width:23px;height:23px}
+  .status{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;padding:.35rem .65rem;border-radius:999px;border:1px solid}
+  .status.active{color:var(--acid-bright);border-color:rgba(0,255,102,.45);background:rgba(0,255,102,.07)}
+  .status.pub{color:#c4b5fd;border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.1)}
+  .card h3{font-family:var(--font-mono);font-weight:800;font-size:1.13rem;margin:0;word-break:break-word}
+  .card p{color:var(--muted);line-height:1.6;margin:0;font-weight:300;flex:1}
+  .card-link{font-family:var(--font-mono);font-size:.8rem;color:var(--acid-bright);display:inline-flex;align-items:center;gap:.45rem}
+  .card-link svg{width:15px;height:15px;transition:transform .18s}.card:hover .card-link svg{transform:translate(2px,-2px)}
+  .repo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.2rem}
+  @media(max-width:960px){.repo-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.repo-grid{grid-template-columns:1fr}}
+  .repo{border:1px solid var(--line-soft);border-radius:14px;padding:1.05rem 1.15rem;text-decoration:none;background:rgba(5,10,7,.62);backdrop-filter:blur(10px);transition:all .18s;display:flex;flex-direction:column;gap:.45rem}
+  .repo:hover{border-color:rgba(0,255,102,.45);transform:translateY(-3px)}
+  .repo .name{font-family:var(--font-mono);font-weight:700;font-size:.95rem;color:var(--text);display:flex;align-items:center;gap:.5rem}
+  .repo .name::before{content:"▸";color:var(--acid)}
+  .repo p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55;font-weight:300;flex:1}
+  .lang{font-family:var(--font-mono);font-size:.7rem;color:var(--muted-2);display:flex;align-items:center;gap:.4rem}
+  .lang i{width:9px;height:9px;border-radius:50%}
+  .stack-row{display:flex;flex-wrap:wrap;gap:.6rem}
+  .stack-chip{font-family:var(--font-mono);font-size:.85rem;font-weight:600;color:var(--text);border:1px solid var(--line-soft);background:rgba(5,10,7,.62);backdrop-filter:blur(8px);padding:.65rem 1.05rem;border-radius:999px;min-height:42px;display:inline-flex;align-items:center;gap:.5rem;transition:all .16s;cursor:default}
+  .stack-chip i{width:8px;height:8px;border-radius:50%;background:var(--acid);box-shadow:0 0 8px rgba(0,255,102,.7)}
+  .stack-chip:hover{border-color:var(--acid);color:var(--acid-bright);transform:translateY(-2px)}
+  .connect{margin-top:5.2rem;border:1px solid rgba(0,255,102,.35);border-radius:24px;background:linear-gradient(150deg,rgba(0,255,102,.12),rgba(139,92,246,.1) 55%,rgba(3,6,4,.72));backdrop-filter:blur(16px);padding:clamp(1.8rem,5vw,3.2rem);text-align:center}
+  .connect h2{font-size:clamp(1.7rem,5vw,3rem)} .connect p{color:var(--muted);max-width:520px;margin:1rem auto 0;line-height:1.65;font-weight:300} .connect .hero-cta{justify-content:center}
+  footer{padding:3rem 0 2.2rem}
+  .foot-in{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--line-soft);padding-top:1.6rem;font-family:var(--font-mono);font-size:.76rem;color:var(--muted-2)}
+  .foot-in a{color:var(--muted);text-decoration:none;padding:.4rem 0}.foot-in a:hover{color:var(--acid-bright)}
 
-  /* ---------- Sections ---------- */
-  section{ padding:5.2rem 0 0; }
-  .sec-head{ display:flex; align-items:baseline; gap:1.1rem; margin-bottom:2rem; flex-wrap:wrap; }
-  .sec-index{ font-family:var(--font-mono); color:var(--acid); font-size:.85rem; font-weight:800; }
-  h2{ font-family:var(--font-display); font-weight:700; font-size:clamp(1.55rem, 4.4vw, 2.5rem); margin:0; line-height:1.08; }
-  .sec-head p{ width:100%; color:var(--muted); margin:.2rem 0 0; max-width:560px; line-height:1.6; font-weight:300; font-size:1.02rem; }
-
-  /* Terminal */
-  .about-grid{ display:grid; grid-template-columns:1.25fr .85fr; gap:1.4rem; align-items:stretch; }
-  @media (max-width:860px){ .about-grid{ grid-template-columns:1fr; } }
-  .terminal{
-    background:rgba(4,8,6,.86); border:1px solid rgba(0,255,102,.25); border-radius:var(--radius);
-    overflow:hidden; box-shadow:0 30px 70px rgba(0,0,0,.5);
-  }
-  .term-bar{ display:flex; align-items:center; gap:.45rem; padding:.7rem 1rem; background:rgba(255,255,255,.04); border-bottom:1px solid rgba(255,255,255,.07); }
-  .term-bar i{ width:11px; height:11px; border-radius:50%; }
-  .term-bar .r{ background:#ff5f57; } .term-bar .y{ background:#febc2e; } .term-bar .g{ background:#28c840; }
-  .term-bar span{ margin-left:.6rem; font-family:var(--font-mono); font-size:.74rem; color:var(--muted); }
-  .term-body{ padding:1.2rem 1.25rem 1.4rem; font-family:var(--font-mono); font-size:.86rem; line-height:1.85; min-height:308px; }
-  .term-body .cmd{ color:#fff; }
-  .term-body .cmd::before{ content:"$ "; color:var(--acid); font-weight:800; }
-  .term-body .out{ color:var(--muted); white-space:pre-wrap; }
-  .term-body .out b{ color:var(--acid-bright); font-weight:600; }
-  .term-body .vio{ color:#c4b5fd; }
-  .fact-stack{ display:flex; flex-direction:column; gap:1rem; }
-  .fact{
-    flex:1; border:1px solid var(--line-soft); border-radius:var(--radius); background:var(--panel);
-    backdrop-filter:blur(12px); padding:1.15rem 1.25rem; display:flex; flex-direction:column; justify-content:center; gap:.25rem;
-  }
-  .fact .k{ font-family:var(--font-mono); font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--acid-dim); }
-  .fact .v{ font-family:var(--font-display); font-weight:700; font-size:1.18rem; }
-  .fact .d{ color:var(--muted); font-size:.92rem; line-height:1.5; font-weight:300; }
-
-  /* Projects */
-  .featured{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1.2rem; }
-  @media (max-width:960px){ .featured{ grid-template-columns:1fr; } }
-  .card{
-    position:relative; border:1px solid var(--line-soft); border-radius:var(--radius);
-    background:linear-gradient(165deg, rgba(16,22,18,.88), rgba(7,10,8,.82));
-    padding:1.5rem 1.5rem 1.4rem; text-decoration:none; display:flex; flex-direction:column; gap:.7rem;
-    overflow:hidden; transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
-    transform-style:preserve-3d; will-change:transform;
-  }
-  .card::before{
-    content:""; position:absolute; inset:0; opacity:0; transition:opacity .25s ease; pointer-events:none;
-    background:radial-gradient(420px 240px at var(--mx,50%) var(--my,0%), rgba(0,255,102,.14), transparent 65%);
-  }
-  .card:hover{ transform:translateY(-5px); border-color:rgba(0,255,102,.5); box-shadow:0 24px 55px rgba(0,0,0,.5), 0 0 0 1px rgba(0,255,102,.12); }
-  .card:hover::before{ opacity:1; }
-  .card-top{ display:flex; align-items:center; justify-content:space-between; gap:.8rem; }
-  .card-icon{
-    width:46px; height:46px; border-radius:13px; display:grid; place-items:center; flex:none;
-    background:rgba(0,255,102,.09); border:1px solid rgba(0,255,102,.3); color:var(--acid);
-  }
-  .card-icon svg{ width:23px; height:23px; }
-  .status{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; padding:.35rem .65rem; border-radius:999px; border:1px solid; }
-  .status.active{ color:var(--acid-bright); border-color:rgba(0,255,102,.45); background:rgba(0,255,102,.07); }
-  .status.pub{ color:#c4b5fd; border-color:rgba(139,92,246,.5); background:rgba(139,92,246,.1); }
-  .card h3{ font-family:var(--font-mono); font-weight:800; font-size:1.13rem; margin:0; word-break:break-word; }
-  .card p{ color:var(--muted); line-height:1.6; margin:0; font-weight:300; flex:1; }
-  .card-link{ font-family:var(--font-mono); font-size:.8rem; color:var(--acid-bright); display:inline-flex; align-items:center; gap:.45rem; }
-  .card-link svg{ width:15px; height:15px; transition:transform .18s ease; }
-  .card:hover .card-link svg{ transform:translate(2px,-2px); }
-
-  .repo-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem; margin-top:1.2rem; }
-  @media (max-width:960px){ .repo-grid{ grid-template-columns:repeat(2, 1fr); } }
-  @media (max-width:600px){ .repo-grid{ grid-template-columns:1fr; } }
-  .repo{
-    border:1px solid var(--line-soft); border-radius:14px; padding:1.05rem 1.15rem; text-decoration:none;
-    background:rgba(8,11,9,.66); backdrop-filter:blur(10px);
-    transition:border-color .18s ease, transform .18s ease, background .18s ease;
-    display:flex; flex-direction:column; gap:.45rem;
-  }
-  .repo:hover{ border-color:rgba(0,255,102,.45); transform:translateY(-3px); background:rgba(10,16,12,.85); }
-  .repo .name{ font-family:var(--font-mono); font-weight:700; font-size:.95rem; color:var(--text); display:flex; align-items:center; gap:.5rem; }
-  .repo .name::before{ content:"▸"; color:var(--acid); }
-  .repo p{ margin:0; color:var(--muted); font-size:.9rem; line-height:1.55; font-weight:300; flex:1; }
-  .lang{ font-family:var(--font-mono); font-size:.7rem; color:var(--muted-2); display:flex; align-items:center; gap:.4rem; }
-  .lang i{ width:9px; height:9px; border-radius:50%; display:inline-block; }
-
-  /* Stack */
-  .stack-row{ display:flex; flex-wrap:wrap; gap:.6rem; }
-  .stack-chip{
-    font-family:var(--font-mono); font-size:.85rem; font-weight:600; color:var(--text);
-    border:1px solid var(--line-soft); background:rgba(8,11,9,.66); backdrop-filter:blur(8px);
-    padding:.65rem 1.05rem; border-radius:999px; min-height:42px; display:inline-flex; align-items:center; gap:.5rem;
-    transition:all .16s ease; cursor:default;
-  }
-  .stack-chip i{ width:8px; height:8px; border-radius:50%; background:var(--acid); box-shadow:0 0 8px rgba(0,255,102,.7); }
-  .stack-chip:hover{ border-color:var(--acid); color:var(--acid-bright); transform:translateY(-2px); }
-
-  /* Connect */
-  .connect{
-    margin-top:5.2rem; border:1px solid rgba(0,255,102,.3); border-radius:24px;
-    background:linear-gradient(150deg, rgba(0,255,102,.09), rgba(139,92,246,.08) 55%, rgba(5,6,7,.7));
-    backdrop-filter:blur(14px); padding:clamp(1.8rem, 5vw, 3.2rem); text-align:center;
-  }
-  .connect h2{ font-size:clamp(1.7rem, 5vw, 3rem); }
-  .connect p{ color:var(--muted); max-width:520px; margin:1rem auto 0; line-height:1.65; font-weight:300; }
-  .connect .hero-cta{ justify-content:center; }
-
-  footer{ padding:3rem 0 2.2rem; }
-  .foot-in{
-    display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;
-    border-top:1px solid var(--line-soft); padding-top:1.6rem;
-    font-family:var(--font-mono); font-size:.76rem; color:var(--muted-2);
-  }
-  .foot-in a{ color:var(--muted); text-decoration:none; padding:.4rem 0; }
-  .foot-in a:hover{ color:var(--acid-bright); }
-
-  /* Sections render fully visible — the WebGL backdrop carries the motion. */
-  .reveal{ opacity:1; transform:none; }
-
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
   @media (prefers-reduced-motion: reduce){
-    html{ scroll-behavior:auto; }
-    .marquee-track, .caret, .live-dot i{ animation:none !important; }
-    .reveal{ opacity:1; transform:none; transition:none; }
-    .card, .repo, .btn, .stack-chip{ transition:none; }
+    html{scroll-behavior:auto}
+    .marquee-track,.caret,.live-dot i,h1 .fill{animation:none !important}
+    .reveal{opacity:1;transform:none;transition:none}
+    .card,.repo,.btn,.stack-chip{transition:none}
+    #cursorGlow{display:none}
   }
 </style>
 </head>
 <body>
-
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="stage-shade" aria-hidden="true"></div>
-<div class="scanlines" aria-hidden="true"></div>
+<div id="cursorGlow" aria-hidden="true"></div>
 <div class="fallback-note" id="fallbackNote">WebGL unavailable on this device — showing the static backdrop.</div>
 
-<header class="topbar">
-  <div class="topbar-in">
-    <div class="live-dot"><i></i><span>System Online</span></div>
-    <nav class="topnav" aria-label="Sections">
-      <a href="#about">About</a>
-      <a href="#projects">Projects</a>
-      <a href="#stack">Stack</a>
-      <a href="#connect">Connect</a>
-    </nav>
-  </div>
-</header>
+<header class="topbar"><div class="topbar-in">
+  <div class="live-dot"><i></i><span>System Online · Live Shader</span></div>
+  <nav class="topnav" aria-label="Sections"><a href="#about">About</a><a href="#projects">Projects</a><a href="#stack">Stack</a><a href="#connect">Connect</a></nav>
+</div></header>
 
 <main>
-  <!-- ============ HERO ============ -->
   <div class="hero wrap">
-    <div class="hero-badge">▚ Open Source <b>·</b> Automation <b>·</b> AI</div>
-
-    <h1 aria-label="DamnSit"><span class="fill">Damn</span><span class="glitch">Sit</span></h1>
-
-    <div class="type-row" aria-live="polite">
-      <span class="prompt">~/termux</span><span>$</span>&nbsp;<span id="typed">Building cool stuff with Claude Code</span><span class="caret" aria-hidden="true"></span>
-    </div>
-
-    <p class="hero-sub">
-      Hey, I'm DamnSit. I run <strong>full AI dev environments natively on Android</strong> —
-      Claude Code and opencode, straight from Termux. No laptop required. If it can be
-      automated, ported, or shipped from a phone, I'm already building it.
-    </p>
-
+    <div class="hero-badge">▚ Open Source <b>·</b> Automation <b>·</b> AI — rendered live in WebGL</div>
+    <h1 aria-label="DamnSit"><span class="fill">Damn</span><span class="hollow">Sit</span></h1>
+    <div class="type-row" aria-live="polite"><span class="prompt">~/termux</span><span>$</span>&nbsp;<span id="typed">Building cool stuff with Claude Code</span><span class="caret" aria-hidden="true"></span></div>
+    <p class="hero-sub">Hey, I'm DamnSit. I run <strong>full AI dev environments natively on Android</strong> — Claude Code and opencode, straight from Termux. No laptop required. Move your cursor — the nebula behind this page is a real-time fluid simulation reacting to you. If it can be automated, ported, or shipped from a phone, I'm already building it.</p>
     <div class="hero-cta">
-      <a class="btn btn-acid" href="https://github.com/DamnSit" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-        github.com/DamnSit
-      </a>
-      <a class="btn btn-ghost" href="https://t.me/XurXuo" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.96 9.03-8.16c.39-.35-.09-.54-.61-.2L6.6 13.55 1.77 12.04c-1.05-.33-1.07-1.05.22-1.55l18.87-7.27c.87-.32 1.64.2 1.04 1.18Z"/></svg>
-        Telegram @XurXuo
-      </a>
+      <a class="btn btn-acid" href="https://github.com/DamnSit" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>github.com/DamnSit</a>
+      <a class="btn btn-ghost" href="https://t.me/XurXuo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.96 9.03-8.16c.39-.35-.09-.54-.61-.2L6.6 13.55 1.77 12.04c-1.05-.33-1.07-1.05.22-1.55l18.87-7.27c.87-.32 1.64.2 1.04 1.18Z"/></svg>Telegram @XurXuo</a>
     </div>
+    <div class="hero-meta"><span><span class="k">PLATFORM</span><b>Android</b></span><span><span class="k">SHELL</span><b>Termux</b></span><span><span class="k">FOCUS</span><b>AI Tooling · Ports · Automation</b></span><span><span class="k">STATUS</span><b>Shipping</b></span></div>
 
-    <div class="hero-meta">
-      <span><span class="k">PLATFORM</span><b>Android</b></span>
-      <span><span class="k">SHELL</span><b>Termux</b></span>
-      <span><span class="k">FOCUS</span><b>AI Tooling · Ports · Automation</b></span>
-      <span><span class="k">STATUS</span><b>Shipping</b></span>
-    </div>
-
-    <!-- ============ SHADER LAB ============ -->
     <div class="lab" id="lab" aria-label="WebGL shader controls">
-      <div class="lab-head">
-        <div class="lab-title">Shader Lab <small>— the background is live WebGL. Remix it.</small></div>
-        <div class="lab-actions">
-          <button class="chip-btn" id="randomBtn" type="button">⚄ Randomize</button>
-          <button class="chip-btn" id="pauseBtn" type="button" aria-pressed="false">❚❚ Pause</button>
-        </div>
-      </div>
+      <div class="lab-head"><div class="lab-title">Shader Lab <small>— triple-warped fluid, ACES filmic, live. Drag the sliders.</small></div>
+      <div class="lab-actions"><button class="chip-btn" id="randomBtn" type="button">⚄ Randomize</button><button class="chip-btn" id="pauseBtn" type="button" aria-pressed="false">❚❚ Pause</button></div></div>
       <div class="presets" role="group" aria-label="Shader presets">
-        <button class="chip-btn preset" type="button" data-mode="0" aria-pressed="true">Aurora Nebula</button>
-        <button class="chip-btn preset" type="button" data-mode="1" aria-pressed="false">Synthwave Grid</button>
-        <button class="chip-btn preset" type="button" data-mode="2" aria-pressed="false">Acid Plasma</button>
-        <button class="chip-btn preset" type="button" data-mode="3" aria-pressed="false">Warp Field</button>
+        <button class="chip-btn preset" type="button" data-mode="0" aria-pressed="true">✦ Nebula Drift</button>
+        <button class="chip-btn preset" type="button" data-mode="1" aria-pressed="false">◈ Liquid Silk</button>
+        <button class="chip-btn preset" type="button" data-mode="2" aria-pressed="false">◎ Solar Plasma</button>
+        <button class="chip-btn preset" type="button" data-mode="3" aria-pressed="false">⬢ Event Horizon</button>
       </div>
       <div class="sliders">
-        <div class="slider">
-          <label for="speed">Flow speed <output id="speedOut">1.00×</output></label>
-          <input type="range" id="speed" min="0" max="2.5" step="0.05" value="1" />
-        </div>
-        <div class="slider">
-          <label for="hue">Hue shift <output id="hueOut">0°</output></label>
-          <input type="range" id="hue" min="-180" max="180" step="1" value="0" />
-        </div>
-        <div class="slider">
-          <label for="glow">Glow intensity <output id="glowOut">1.00</output></label>
-          <input type="range" id="glow" min="0.3" max="1.8" step="0.05" value="1" />
-        </div>
+        <div class="slider"><label for="speed">Flow speed <output id="speedOut">1.00×</output></label><input type="range" id="speed" min="0" max="2.5" step="0.05" value="1" /></div>
+        <div class="slider"><label for="hue">Hue shift <output id="hueOut">0°</output></label><input type="range" id="hue" min="-180" max="180" step="1" value="0" /></div>
+        <div class="slider"><label for="glow">Glow intensity <output id="glowOut">1.00</output></label><input type="range" id="glow" min="0.3" max="1.8" step="0.05" value="1" /></div>
       </div>
-      <div class="lab-foot">
-        <label class="toggle">
-          <input type="checkbox" id="mouseToggle" checked />
-          Mouse-reactive field
-        </label>
-        <div class="fps" id="fpsReadout">renderer <b>WebGL</b> · <b id="fpsVal">— fps</b></div>
-      </div>
+      <div class="lab-foot"><label class="toggle"><input type="checkbox" id="mouseToggle" checked /> Mouse-reactive field — move to stir the fluid</label><div class="fps" id="fpsReadout">renderer <b>WebGL · domain-warp fbm</b> · <b id="fpsVal">— fps</b></div></div>
     </div>
   </div>
 
-  <!-- ============ MARQUEE ============ -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track" id="marqueeTrack">
-      <span>Open Source</span><span class="solid">✦</span><span>Termux</span><span class="solid">✦</span><span>Claude Code</span><span class="solid">✦</span><span>Android</span><span class="solid">✦</span><span>Automation</span><span class="solid">✦</span><span>AI Tooling</span><span class="solid">✦</span><span>OpenCode</span><span class="solid">✦</span>
-    </div>
-  </div>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"><span>Open Source</span><span class="solid">✦</span><span>Termux</span><span class="solid">✦</span><span>Claude Code</span><span class="solid">✦</span><span>Android</span><span class="solid">✦</span><span>Automation</span><span class="solid">✦</span><span>AI Tooling</span><span class="solid">✦</span><span>OpenCode</span><span class="solid">✦</span></div></div>
 
-  <!-- ============ ABOUT ============ -->
   <section id="about" class="wrap">
-    <div class="sec-head reveal">
-      <span class="sec-index">01</span>
-      <h2>Code with AI — from a phone</h2>
-      <p>The whole setup lives in a terminal on Android. This is the actual workflow behind the repos below.</p>
-    </div>
+    <div class="sec-head reveal"><span class="sec-index">01</span><h2>Code with AI — from a phone</h2><p>The whole setup lives in a terminal on Android. This is the actual workflow behind the repos below.</p></div>
     <div class="about-grid">
-      <div class="terminal reveal" aria-label="Terminal session showing the Termux workflow">
-        <div class="term-bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>damnsit@android: ~/termux — zsh</span></div>
-        <div class="term-body" id="termBody">
-          <div class="cmd">whoami</div>
-          <div class="out">damnsit — builder of cool stuff with <b>Claude Code</b></div>
-          <div class="cmd">pkg install nodejs git</div>
-          <div class="out">Setting up nodejs … <b>done</b>. Your phone is now a dev machine.</div>
-          <div class="cmd">npm i -g @xurxuo/claude-code-termux</div>
-          <div class="out">added 1 package — <b>Claude Code, native on Termux</b></div>
-          <div class="cmd">claude</div>
-          <div class="out"><span class="vio">✻ Welcome to Claude Code</span> — open source, automation &amp; AI,
-shipped from Android. <b>Explore my repos ↓</b></div>
-        </div>
-      </div>
+      <div class="terminal reveal" aria-label="Terminal session showing the Termux workflow"><div class="term-bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>damnsit@android: ~/termux — zsh</span></div>
+      <div class="term-body"><div class="cmd">whoami</div><div class="out">damnsit — builder of cool stuff with <b>Claude Code</b></div><div class="cmd">pkg install nodejs git</div><div class="out">Setting up nodejs … <b>done</b>. Your phone is now a dev machine.</div><div class="cmd">npm i -g @xurxuo/claude-code-termux</div><div class="out">added 1 package — <b>Claude Code, native on Termux</b></div><div class="cmd">claude</div><div class="out"><span class="vio">✻ Welcome to Claude Code</span> — open source, automation &amp; AI, shipped from Android. <b>Explore my repos ↓</b></div></div></div>
       <div class="fact-stack">
-        <div class="fact reveal">
-          <span class="k">Platform</span>
-          <span class="v">Android-first</span>
-          <span class="d">Tools built to run where the phone is — ARM64, Termux, no root, no laptop tethered.</span>
-        </div>
-        <div class="fact reveal">
-          <span class="k">Signature move</span>
-          <span class="v">Porting the impossible</span>
-          <span class="d">Desktop-grade AI coding agents — Claude Code, opencode, Antigravity — made to run natively on Android.</span>
-        </div>
-        <div class="fact reveal">
-          <span class="k">Philosophy</span>
-          <span class="v">Open source, always</span>
-          <span class="d">Public repos, published packages, shared tooling. If it helps me build, it goes on GitHub for everyone.</span>
-        </div>
+        <div class="fact reveal"><span class="k">Platform</span><span class="v">Android-first</span><span class="d">Tools built to run where the phone is — ARM64, Termux, no root, no laptop tethered.</span></div>
+        <div class="fact reveal"><span class="k">Signature move</span><span class="v">Porting the impossible</span><span class="d">Desktop-grade AI coding agents — Claude Code, opencode, Antigravity — made to run natively on Android.</span></div>
+        <div class="fact reveal"><span class="k">Philosophy</span><span class="v">Open source, always</span><span class="d">Public repos, published packages, shared tooling. If it helps me build, it goes on GitHub for everyone.</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ PROJECTS ============ -->
   <section id="projects" class="wrap">
-    <div class="sec-head reveal">
-      <span class="sec-index">02</span>
-      <h2>Featured projects</h2>
-      <p>The Termux trilogy — the work the profile is known for. Every card opens the real repo.</p>
-    </div>
-
+    <div class="sec-head reveal"><span class="sec-index">02</span><h2>Featured projects</h2><p>The Termux trilogy — the work the profile is known for. Every card opens the real repo.</p></div>
     <div class="featured">
-      <a class="card reveal" href="https://github.com/DamnSit/claude-code-termux" target="_blank" rel="noopener">
-        <div class="card-top">
-          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
-          <span class="status active">● Active</span>
-        </div>
-        <h3>claude-code-termux</h3>
-        <p>Run Claude Code natively on Android via Termux. The full agentic coding CLI — file edits, shell, git — from your pocket.</p>
-        <span class="card-link">View repository <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span>
-      </a>
-
-      <a class="card reveal" href="https://github.com/DamnSit/open-code-termux" target="_blank" rel="noopener">
-        <div class="card-top">
-          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
-          <span class="status active">● Active</span>
-        </div>
-        <h3>open-code-termux</h3>
-        <p>Run opencode natively on Android via Termux. The open-source AI coding agent, untethered from the desktop.</p>
-        <span class="card-link">View repository <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span>
-      </a>
-
-      <a class="card reveal" href="https://www.npmjs.com/package/@xurxuo/claude-code-termux" target="_blank" rel="noopener">
-        <div class="card-top">
-          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg></span>
-          <span class="status pub">◆ Published</span>
-        </div>
-        <h3>@xurxuo/claude-code-termux</h3>
-        <p>The npm package for Claude Code on Termux. One global install and your Android terminal becomes an AI dev environment.</p>
-        <span class="card-link">View on npm <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span>
-      </a>
+      <a class="card reveal" href="https://github.com/DamnSit/claude-code-termux" target="_blank" rel="noopener"><div class="card-top"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><span class="status active">● Active</span></div><h3>claude-code-termux</h3><p>Run Claude Code natively on Android via Termux. The full agentic coding CLI — file edits, shell, git — from your pocket.</p><span class="card-link">View repository <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span></a>
+      <a class="card reveal" href="https://github.com/DamnSit/open-code-termux" target="_blank" rel="noopener"><div class="card-top"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span class="status active">● Active</span></div><h3>open-code-termux</h3><p>Run opencode natively on Android via Termux. The open-source AI coding agent, untethered from the desktop.</p><span class="card-link">View repository <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span></a>
+      <a class="card reveal" href="https://www.npmjs.com/package/@xurxuo/claude-code-termux" target="_blank" rel="noopener"><div class="card-top"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg></span><span class="status pub">◆ Published</span></div><h3>@xurxuo/claude-code-termux</h3><p>The npm package for Claude Code on Termux. One global install and your Android terminal becomes an AI dev environment.</p><span class="card-link">View on npm <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span></a>
     </div>
-
     <div class="repo-grid">
-      <a class="repo reveal" href="https://github.com/DamnSit/antigravity-android" target="_blank" rel="noopener">
-        <span class="name">antigravity-android</span>
-        <p>Google Antigravity standalone for Android — autonomous ARM64 client &amp; freeform environment.</p>
-        <span class="lang"><i style="background:#f1e05a"></i>JavaScript</span>
-      </a>
-      <a class="repo reveal" href="https://github.com/DamnSit/rea" target="_blank" rel="noopener">
-        <span class="name">rea</span>
-        <p>Reverse engineer anything with agents — from app behavior down to native binaries.</p>
-        <span class="lang"><i style="background:#3178c6"></i>TypeScript</span>
-      </a>
-      <a class="repo reveal" href="https://github.com/DamnSit/craft-anything" target="_blank" rel="noopener">
-        <span class="name">craft-anything</span>
-        <p>Understand how any software works — and craft your own.</p>
-        <span class="lang"><i style="background:#dea584"></i>Rust</span>
-      </a>
-      <a class="repo reveal" href="https://github.com/DamnSit/humanizer" target="_blank" rel="noopener">
-        <span class="name">humanizer</span>
-        <p>Agent skill that removes signs of AI-generated writing from text.</p>
-        <span class="lang"><i style="background:#3572A5"></i>Python</span>
-      </a>
-      <a class="repo reveal" href="https://github.com/DamnSit/Fushi" target="_blank" rel="noopener">
-        <span class="name">Fushi</span>
-        <p>Immersion language-learning suite: EPUB reader, subtitle lookup, audiobook sync &amp; one-tap Anki mining.</p>
-        <span class="lang"><i style="background:#00B4AB"></i>Dart</span>
-      </a>
-      <a class="repo reveal" href="https://github.com/DamnSit/taste-skill" target="_blank" rel="noopener">
-        <span class="name">taste-skill</span>
-        <p>Gives your AI good taste — stops it from generating boring, generic slop.</p>
-        <span class="lang"><i style="background:#f1e05a"></i>JavaScript</span>
-      </a>
+      <a class="repo reveal" href="https://github.com/DamnSit/antigravity-android" target="_blank" rel="noopener"><span class="name">antigravity-android</span><p>Google Antigravity standalone for Android — autonomous ARM64 client &amp; freeform environment.</p><span class="lang"><i style="background:#f1e05a"></i>JavaScript</span></a>
+      <a class="repo reveal" href="https://github.com/DamnSit/rea" target="_blank" rel="noopener"><span class="name">rea</span><p>Reverse engineer anything with agents — from app behavior down to native binaries.</p><span class="lang"><i style="background:#3178c6"></i>TypeScript</span></a>
+      <a class="repo reveal" href="https://github.com/DamnSit/craft-anything" target="_blank" rel="noopener"><span class="name">craft-anything</span><p>Understand how any software works — and craft your own.</p><span class="lang"><i style="background:#dea584"></i>Rust</span></a>
+      <a class="repo reveal" href="https://github.com/DamnSit/humanizer" target="_blank" rel="noopener"><span class="name">humanizer</span><p>Agent skill that removes signs of AI-generated writing from text.</p><span class="lang"><i style="background:#3572A5"></i>Python</span></a>
+      <a class="repo reveal" href="https://github.com/DamnSit/Fushi" target="_blank" rel="noopener"><span class="name">Fushi</span><p>Immersion language-learning suite: EPUB reader, subtitle lookup, audiobook sync &amp; one-tap Anki mining.</p><span class="lang"><i style="background:#00B4AB"></i>Dart</span></a>
+      <a class="repo reveal" href="https://github.com/DamnSit/taste-skill" target="_blank" rel="noopener"><span class="name">taste-skill</span><p>Gives your AI good taste — stops it from generating boring, generic slop.</p><span class="lang"><i style="background:#f1e05a"></i>JavaScript</span></a>
     </div>
   </section>
 
-  <!-- ============ STACK ============ -->
   <section id="stack" class="wrap">
-    <div class="sec-head reveal">
-      <span class="sec-index">03</span>
-      <h2>The arsenal</h2>
-      <p>Languages and tools pulled from across the public repos — whatever the port demands.</p>
-    </div>
-    <div class="stack-row reveal">
-      <span class="stack-chip"><i></i>Android</span>
-      <span class="stack-chip"><i></i>Termux</span>
-      <span class="stack-chip"><i></i>Claude Code</span>
-      <span class="stack-chip"><i></i>opencode</span>
-      <span class="stack-chip"><i></i>TypeScript</span>
-      <span class="stack-chip"><i></i>JavaScript</span>
-      <span class="stack-chip"><i></i>Python</span>
-      <span class="stack-chip"><i></i>Rust</span>
-      <span class="stack-chip"><i></i>Kotlin</span>
-      <span class="stack-chip"><i></i>Dart</span>
-      <span class="stack-chip"><i></i>Node.js</span>
-      <span class="stack-chip"><i></i>npm</span>
-      <span class="stack-chip"><i></i>Git</span>
-      <span class="stack-chip"><i></i>AI Agents</span>
-    </div>
+    <div class="sec-head reveal"><span class="sec-index">03</span><h2>The arsenal</h2><p>Languages and tools pulled from across the public repos — whatever the port demands.</p></div>
+    <div class="stack-row reveal"><span class="stack-chip"><i></i>Android</span><span class="stack-chip"><i></i>Termux</span><span class="stack-chip"><i></i>Claude Code</span><span class="stack-chip"><i></i>opencode</span><span class="stack-chip"><i></i>TypeScript</span><span class="stack-chip"><i></i>JavaScript</span><span class="stack-chip"><i></i>Python</span><span class="stack-chip"><i></i>Rust</span><span class="stack-chip"><i></i>Kotlin</span><span class="stack-chip"><i></i>Dart</span><span class="stack-chip"><i></i>Node.js</span><span class="stack-chip"><i></i>npm</span><span class="stack-chip"><i></i>Git</span><span class="stack-chip"><i></i>AI Agents</span></div>
   </section>
 
-  <!-- ============ CONNECT ============ -->
-  <div class="wrap">
-    <div class="connect reveal" id="connect">
-      <h2>Let's build something<br/>from a phone.</h2>
-      <p>Questions about the Termux ports, an idea for an Android tool, or just want to talk AI automation — the fastest route is Telegram.</p>
-      <div class="hero-cta">
-        <a class="btn btn-acid" href="https://t.me/XurXuo" target="_blank" rel="noopener">Message @XurXuo</a>
-        <a class="btn btn-ghost" href="https://github.com/DamnSit" target="_blank" rel="noopener">Follow on GitHub</a>
-      </div>
-    </div>
-  </div>
+  <div class="wrap"><div class="connect reveal" id="connect"><h2>Let's build something<br/>from a phone.</h2><p>Questions about the Termux ports, an idea for an Android tool, or just want to talk AI automation — the fastest route is Telegram.</p><div class="hero-cta"><a class="btn btn-acid" href="https://t.me/XurXuo" target="_blank" rel="noopener">Message @XurXuo</a><a class="btn btn-ghost" href="https://github.com/DamnSit" target="_blank" rel="noopener">Follow on GitHub</a></div></div></div>
 </main>
-
-<footer>
-  <div class="wrap foot-in">
-    <span>© DamnSit — Code with AI</span>
-    <span><a href="https://github.com/DamnSit/DamnSit" target="_blank" rel="noopener">Profile source on GitHub</a></span>
-    <span>Made with 🍻 and AI</span>
-  </div>
-</footer>
+<footer><div class="wrap foot-in"><span>© DamnSit — Code with AI</span><span><a href="https://github.com/DamnSit/DamnSit" target="_blank" rel="noopener">Profile source on GitHub</a></span><span>Made with 🍻 and AI</span></div></footer>
 
 <script>
 (function(){
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ================= Typing effect ================= */
-  var phrases = [
-    "Building cool stuff with Claude Code",
-    "Open Source | Automation | AI",
-    "Claude Code, native on Android",
-    "Explore my repos!"
-  ];
-  var typedEl = document.getElementById("typed");
-  if (typedEl && !reduced) {
-    var pi = 0, ci = phrases[0].length, deleting = true, holdUntil = 0;
-    function tick(now) {
-      var current = phrases[pi];
-      if (!deleting && now < holdUntil) { requestAnimationFrame(tick); return; }
-      if (deleting) {
-        ci--;
-        if (ci <= 0) { deleting = false; pi = (pi + 1) % phrases.length; current = phrases[pi]; ci = 0; holdUntil = now + 250; }
-      } else {
-        ci++;
-        if (ci >= current.length) { deleting = true; holdUntil = now + 2100; }
-      }
-      typedEl.textContent = phrases[pi].slice(0, ci);
-      var delay = deleting ? 26 : 52;
-      setTimeout(function(){ requestAnimationFrame(tick); }, delay);
-    }
-    holdUntil = performance.now() + 2400;
-    requestAnimationFrame(tick);
-  }
-
-  /* ================= Marquee duplicate ================= */
-  var track = document.getElementById("marqueeTrack");
-  if (track) track.innerHTML += track.innerHTML;
-
-  /* ================= Scroll reveal ================= */
-  var revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window && !reduced) {
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { threshold: 0.12 });
-    revealEls.forEach(function(el){ io.observe(el); });
-  } else {
-    revealEls.forEach(function(el){ el.classList.add("in"); });
-  }
-
-  /* ================= Card tilt + spotlight ================= */
-  if (window.matchMedia("(pointer: fine)").matches && !reduced) {
+  var phrases=["Building cool stuff with Claude Code","Open Source | Automation | AI","Claude Code, native on Android","Explore my repos!"];
+  var typedEl=document.getElementById("typed");
+  if(typedEl&&!reduced){var pi=0,ci=phrases[0].length,deleting=true,holdUntil=performance.now()+2400;
+    function tick(now){var cur=phrases[pi];if(!deleting&&now<holdUntil){requestAnimationFrame(tick);return}
+      if(deleting){ci--;if(ci<=0){deleting=false;pi=(pi+1)%phrases.length;ci=0;holdUntil=now+250}}
+      else{ci++;if(ci>=phrases[pi].length){deleting=true;holdUntil=now+2100}}
+      typedEl.textContent=phrases[pi].slice(0,ci);setTimeout(function(){requestAnimationFrame(tick)},deleting?26:52)}
+    requestAnimationFrame(tick)}
+  var track=document.getElementById("marqueeTrack"); if(track)track.innerHTML+=track.innerHTML;
+  var revealEls=document.querySelectorAll(".reveal");
+  if("IntersectionObserver" in window&&!reduced){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});revealEls.forEach(function(el){io.observe(el)})}
+  else{revealEls.forEach(function(el){el.classList.add("in")})}
+  if(window.matchMedia("(pointer: fine)").matches&&!reduced){
     document.querySelectorAll(".card").forEach(function(card){
-      card.addEventListener("pointermove", function(ev){
-        var r = card.getBoundingClientRect();
-        var x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
-        card.style.setProperty("--mx", (x * 100) + "%");
-        card.style.setProperty("--my", (y * 100) + "%");
-        card.style.transform = "translateY(-5px) perspective(800px) rotateX(" + ((0.5 - y) * 5) + "deg) rotateY(" + ((x - 0.5) * 5) + "deg)";
-      });
-      card.addEventListener("pointerleave", function(){ card.style.transform = ""; });
-    });
+      card.addEventListener("pointermove",function(ev){var r=card.getBoundingClientRect();var x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;card.style.setProperty("--mx",(x*100)+"%");card.style.setProperty("--my",(y*100)+"%");card.style.transform="translateY(-5px) perspective(900px) rotateX("+((.5-y)*6)+"deg) rotateY("+((x-.5)*6)+"deg)"});
+      card.addEventListener("pointerleave",function(){card.style.transform=""})});
   }
+  // Cursor glow follower
+  var glowEl=document.getElementById("cursorGlow"),gx=innerWidth/2,gy=innerHeight/3,tx=gx,ty=gy;
+  addEventListener("pointermove",function(e){tx=e.clientX;ty=e.clientY},{passive:true});
+  (function glowLoop(){gx+=(tx-gx)*.07;gy+=(ty-gy)*.07;if(glowEl)glowEl.style.transform="translate("+(gx-320)+"px,"+(gy-320)+"px)";requestAnimationFrame(glowLoop)})();
 
-  /* ================= WebGL Shader ================= */
-  var canvas = document.getElementById("gl");
-  var gl = canvas.getContext("webgl", { antialias:false, alpha:false, powerPreference:"high-performance" })
-        || canvas.getContext("experimental-webgl");
+  var canvas=document.getElementById("gl");
+  var gl=canvas.getContext("webgl",{antialias:false,alpha:false,powerPreference:"high-performance"})||canvas.getContext("experimental-webgl");
+  var state={mode:0,prevMode:0,blend:1,speed:1,hue:0,glow:1,mouseOn:true,paused:reduced,mx:.5,my:.5,tmx:.5,tmy:.5,energy:0};
+  var pauseBtn=document.getElementById("pauseBtn");
+  function syncPause(){pauseBtn.textContent=state.paused?"▶ Resume":"❚❚ Pause";pauseBtn.setAttribute("aria-pressed",state.paused?"true":"false")}
+  pauseBtn.addEventListener("click",function(){state.paused=!state.paused;syncPause()}); if(reduced)syncPause();
+  if(!gl){document.getElementById("fallbackNote").classList.add("show");document.getElementById("fpsReadout").innerHTML="renderer <b>CSS fallback</b>";document.body.style.background="radial-gradient(900px 600px at 80% 0%,#0d2b1a,#030604 60%)";return}
 
-  var state = {
-    mode: 0,
-    speed: 1.0,
-    hue: 0.0,
-    glow: 1.0,
-    mouseOn: true,
-    paused: reduced,
-    mx: 0.5, my: 0.5, tmx: 0.5, tmy: 0.5
-  };
+  var VERT="attribute vec2 a_pos;void main(){gl_Position=vec4(a_pos,0.,1.);}";
+  // === CINEMATIC SHADER: triple domain-warped FBM + IQ palettes + ACES + grain + stars ===
+  var FRAG=[
+"precision highp float;",
+"uniform vec2 u_res;uniform float u_time;uniform vec2 u_mouse;uniform float u_mode;uniform float u_modePrev;uniform float u_blend;uniform float u_hue;uniform float u_glow;uniform float u_energy;",
+"vec3 hueShift(vec3 c,float h){const vec3 k=vec3(.57735);float co=cos(h);return c*co+cross(k,c)*sin(h)+k*dot(k,c)*(1.-co);}",
+"float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
+"float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}",
+"float fbm(vec2 p){float v=0.,a=.55;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<6;i++){v+=a*noise(p);p=r*p*2.02+vec2(11.3,7.7);a*=.52;}return v;}",
+"vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}",
+"float stars(vec2 uv,float scale,float t,vec2 par){vec2 g=uv*scale+par;vec2 id=floor(g);vec2 f=fract(g)-.5;float h=hash(id);vec2 off=vec2(hash(id+19.1),hash(id+7.3))-.5;float d=length(f-off*.7);float tw=.55+.45*sin(t*(1.5+h*3.)+h*40.);return smoothstep(.09,.0,d)*step(.82,h)*tw;}",
+// core warp engine: returns f + warp vectors
+"vec4 warpField(vec2 p,float t,vec2 m,float energy){",
+" vec2 q=vec2(fbm(p+vec2(0.,0.)+t*.11),fbm(p+vec2(5.2,1.3)-t*.09));",
+" vec2 r=vec2(fbm(p+3.2*q+vec2(1.7,9.2)+t*.14),fbm(p+3.4*q+vec2(8.3,2.8)-t*.11));",
+" r+=(m-.5)*energy*1.4;",
+" float f=fbm(p+3.6*r);",
+" return vec4(f,q.x,q.y,r.x);}",
+"vec3 renderMode(float mode,vec2 uv,vec2 asp,float t,vec2 m,float energy){",
+" vec2 p=uv*asp; vec3 col;",
+" if(mode<.5){", // NEBULA DRIFT
+"   vec4 w=warpField(p*1.55,t,m,energy);",
+"   col=pal(w.x,vec3(.06,.10,.08),vec3(.45,.55,.45),vec3(1.,1.,1.),vec3(.02,.55,.38));",
+"   col=mix(col,pal(w.y+.25,vec3(.08,.05,.16),vec3(.5,.4,.6),vec3(1.,1.,1.),vec3(.45,.15,.65)),clamp(length(w.zw)*.55,0.,1.)*.65);",
+"   col=mix(col,vec3(.05,.85,.75),pow(w.x*w.y,2.2)*1.15);",
+"   col+=vec3(.0,1.,.42)*pow(max(0.,1.-distance(uv,m)*1.7),3.)*.38*(0.7+energy);",
+"   col+=vec3(stars(uv,42.,t,m*1.2)*.9+stars(uv,90.,t*.7,m*2.4)*.6)*vec3(.85,1.,.92);",
+"   col*= .32+w.x*1.25;",
+" } else if(mode<1.5){", // LIQUID SILK
+"   vec4 w=warpField(p*vec2(1.1,2.3)+vec2(0.,t*.22),t*.7,m,energy);",
+"   float band=sin((p.y*3.1+w.x*7.5+t*.5))* .5+.5;",
+"   float band2=sin((p.y*6.5-w.y*9.-t*.35))*.5+.5;",
+"   col=pal(band*.6+w.x*.5,vec3(.07,.09,.10),vec3(.5,.5,.5),vec3(1.,1.,1.),vec3(.0,.42,.55));",
+"   col=mix(col,vec3(.0,.95,.55),pow(band2,3.)*.55);",
+"   col+=vec3(1.,.98,.9)*pow(band,14.)*.85;", // silk specular thread
+"   col+=vec3(.65,.45,1.)*pow(1.-band,6.)*.4;",
+"   col+=vec3(.0,1.,.45)*pow(max(0.,1.-distance(uv,m)*1.6),3.)*.3;",
+"   col*= .45+band*.75;",
+" } else if(mode<2.5){", // SOLAR PLASMA
+"   vec2 c=p-vec2(.0,-.15); float r=length(c);",
+"   vec4 w=warpField(p*2.6,t*1.25,m,energy);",
+"   float v=sin(p.x*5.+t+w.x*9.)+sin(p.y*5.-t*1.2+w.y*9.)+sin((p.x+p.y)*3.5+t*.7)+sin(r*9.-t*2.+w.z*6.); v*=.25;",
+"   col=pal(v*.55+.5,vec3(.12,.06,.02),vec3(.55,.45,.35),vec3(1.,1.,1.),vec3(.55,.28,.05));",
+"   col*=vec3(1.15,.75,.38);",
+"   col+=vec3(1.,.55,.08)*pow(max(0.,1.-r*1.05),2.6)*1.15;", // sun core glow
+"   col+=vec3(1.,.9,.55)*pow(max(0.,1.-r*.62),7.)*1.3;",
+"   col+=vec3(.0,1.,.45)*pow(max(0.,1.-distance(uv,m)*1.8),4.)*.4;",
+"   col+=vec3(stars(uv,55.,t,m*1.5)*.5)*vec3(1.,.9,.8);",
+" } else {", // EVENT HORIZON
+"   vec2 c=(uv-.5)*vec2(asp.x,1.); c-=(m-.5)*.10; float r=length(c); float a=atan(c.y,c.x);",
+"   float spin=a+ (0.55/max(r,.09))*.32 + t*.16;", // gravitational swirl
+"   vec2 tp=vec2(spin*1.9, 1.15/max(r,.06)-t*.85);",
+"   float disk=fbm(tp*1.7); float disk2=fbm(tp*3.4+7.);",
+"   col=mix(vec3(.008,.012,.03),vec3(.0,.42,.24),smoothstep(.28,.92,disk));",
+"   col=mix(col,vec3(.42,.22,.85),smoothstep(.55,1.,disk2)*.6);",
+"   float ring=exp(-pow((r-.335)*15.,2.))* (0.75+disk*.8);", // photon ring
+"   col+=vec3(.35,1.,.62)*ring*1.7 + vec3(1.)*exp(-pow((r-.335)*34.,2.))*1.15;",
+"   col+=vec3(.0,.9,.5)*exp(-r*3.2)*.30;",
+"   col*= smoothstep(.13,.30,r);", // true black core
+"   vec2 suv=uv+(c/max(r,.001))*(.028/max(r+.18,.2));", // bent starlight
+"   col+=vec3(stars(suv,48.,t,m)*.85+stars(suv,110.,t,m*2.)*.5)*smoothstep(.2,.45,r)*vec3(.85,1.,.95);",
+"   col+=vec3(.0,1.,.45)*pow(max(0.,1.-distance(uv,m)*1.7),3.)*.25;",
+" }",
+" return col;}",
+"vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}",
+"void main(){",
+" vec2 uv=gl_FragCoord.xy/u_res; float asp=u_res.x/u_res.y; vec2 auv=vec2(asp,1.);",
+" float t=u_time; vec2 m=u_mouse; float e=u_energy;",
+" vec3 col=renderMode(u_mode,uv,auv,t,m,e);",
+" if(u_blend<.999){vec3 prev=renderMode(u_modePrev,uv,auv,t,m,e); float b=smoothstep(0.,1.,u_blend); col=mix(prev,col,b);}",
+" col=hueShift(col,u_hue); col*=u_glow;",
+" vec2 vg=uv-.5; col*=1.-dot(vg,vg)*.62;", // vignette
+" col=aces(col*1.22); col=pow(col,vec3(.92));", // filmic + gentle lift
+" float gr=hash(gl_FragCoord.xy+fract(t)*371.)-.5; col+=gr*.045;", // film grain / dither kills banding
+" gl_FragColor=vec4(col,1.);}"
+].join("\n");
 
-  var pauseBtn = document.getElementById("pauseBtn");
-  function syncPauseBtn(){
-    pauseBtn.textContent = state.paused ? "▶ Resume" : "❚❚ Pause";
-    pauseBtn.setAttribute("aria-pressed", state.paused ? "true" : "false");
-  }
-  pauseBtn.addEventListener("click", function(){ state.paused = !state.paused; syncPauseBtn(); });
-  if (reduced) syncPauseBtn();
+  function compile(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s));return null}return s}
+  var vs=compile(gl.VERTEX_SHADER,VERT),fs=compile(gl.FRAGMENT_SHADER,FRAG);
+  if(!vs||!fs){document.getElementById("fallbackNote").classList.add("show");return}
+  var prog=gl.createProgram();gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);gl.useProgram(prog);
+  var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  var loc=gl.getAttribLocation(prog,"a_pos");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  var U={};["u_res","u_time","u_mouse","u_mode","u_modePrev","u_blend","u_hue","u_glow","u_energy"].forEach(function(n){U[n]=gl.getUniformLocation(prog,n)});
+  function resize(){var dpr=Math.min(devicePixelRatio||1,1.6);var w=Math.floor(innerWidth*dpr),h=Math.floor(innerHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}}
+  addEventListener("resize",resize);resize();
+  var lastPX=.5,lastPY=.5;
+  addEventListener("pointermove",function(ev){state.tmx=ev.clientX/innerWidth;state.tmy=1-ev.clientY/innerHeight;var v=Math.abs(state.tmx-lastPX)+Math.abs(state.tmy-lastPY);state.energy=Math.min(1.6,state.energy+v*7);lastPX=state.tmx;lastPY=state.tmy},{passive:true});
 
-  if (!gl) {
-    document.getElementById("fallbackNote").classList.add("show");
-    document.getElementById("fpsReadout").innerHTML = "renderer <b>CSS fallback</b>";
-    document.body.style.background = "radial-gradient(900px 600px at 80% 0%, #0d2b1a, #050607 60%), #050607";
-    return;
-  }
-
-  var VERT = [
-    "attribute vec2 a_pos;",
-    "void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }"
-  ].join("\n");
-
-  var FRAG = [
-    "precision highp float;",
-    "uniform vec2 u_res;",
-    "uniform float u_time;",
-    "uniform vec2 u_mouse;",
-    "uniform float u_mode;",
-    "uniform float u_hue;",
-    "uniform float u_glow;",
-    "",
-    "vec3 hueShift(vec3 c, float h){",
-    "  const vec3 k = vec3(0.57735);",
-    "  float cosA = cos(h);",
-    "  return c * cosA + cross(k, c) * sin(h) + k * dot(k, c) * (1.0 - cosA);",
-    "}",
-    "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
-    "float noise(vec2 p){",
-    "  vec2 i = floor(p), f = fract(p);",
-    "  f = f * f * (3.0 - 2.0 * f);",
-    "  return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);",
-    "}",
-    "float fbm(vec2 p){",
-    "  float v = 0.0, a = 0.5;",
-    "  mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);",
-    "  for(int i = 0; i < 5; i++){ v += a * noise(p); p = rot * p * 2.0; a *= 0.5; }",
-    "  return v;",
-    "}",
-    "",
-    "vec3 aurora(vec2 uv, vec2 m, float t){",
-    "  vec2 p = uv * vec2(2.2, 1.4);",
-    "  float md = distance(uv, m);",
-    "  float warp = fbm(p + vec2(t * 0.12, t * 0.05) + (m - 0.5) * 1.4);",
-    "  float n = fbm(p + warp * 1.6 + vec2(0.0, t * 0.08));",
-    "  float n2 = fbm(p * 1.7 - warp + vec2(t * -0.06, 0.0));",
-    "  vec3 col = mix(vec3(0.012, 0.05, 0.03), vec3(0.0, 0.45, 0.22), smoothstep(0.25, 0.85, n));",
-    "  col = mix(col, vec3(0.35, 0.15, 0.75), smoothstep(0.55, 0.95, n2) * 0.65);",
-    "  col = mix(col, vec3(0.05, 0.65, 0.75), smoothstep(0.6, 1.0, n * n2 * 1.6) * 0.5);",
-    "  col += vec3(0.0, 1.0, 0.45) * pow(max(0.0, 1.0 - md), 3.0) * 0.35;",
-    "  float stars = step(0.9985, hash(floor(uv * vec2(320.0, 200.0))));",
-    "  col += vec3(stars * (0.4 + 0.6 * sin(t * 2.0 + hash(floor(uv * 300.0)) * 40.0) * 0.5 + 0.5) * 0.5);",
-    "  return col;",
-    "}",
-    "",
-    "vec3 synthwave(vec2 uv, vec2 m, float t){",
-    "  vec3 col = mix(vec3(0.02, 0.0, 0.06), vec3(0.05, 0.01, 0.12), uv.y);",
-    "  float horizon = 0.42 + (m.y - 0.5) * 0.05;",
-    "  float sunD = distance(vec2(uv.x, uv.y), vec2(0.5 + (m.x - 0.5) * 0.06, horizon + 0.16));",
-    "  float sun = smoothstep(0.30, 0.29, sunD);",
-    "  float stripes = smoothstep(0.0, 0.55, fract(uv.y * 22.0 - t * 0.4) * step(horizon, uv.y));",
-    "  vec3 sunCol = mix(vec3(1.0, 0.75, 0.1), vec3(1.0, 0.15, 0.55), smoothstep(horizon + 0.32, horizon, uv.y));",
-    "  col += sunCol * sun * (0.35 + stripes * 0.65);",
-    "  col += vec3(1.0, 0.2, 0.6) * pow(max(0.0, 1.0 - sunD * 2.4), 3.0) * 0.5;",
-    "  if (uv.y < horizon) {",
-    "    float depth = horizon - uv.y;",
-    "    vec2 gp = vec2((uv.x - 0.5) / max(depth, 0.001), 1.0 / max(depth, 0.001) * 0.22 + t * 1.4);",
-    "    vec2 g = abs(fract(gp) - 0.5);",
-    "    float line = smoothstep(0.48, 0.5, max(g.x, g.y));",
-    "    float fade = smoothstep(0.0, 0.4, depth);",
-    "    col += vec3(0.0, 0.9, 1.0) * line * fade * 0.9;",
-    "    col += vec3(0.0, 0.4, 0.6) * (1.0 - fade) * 0.25;",
-    "  }",
-    "  return col;",
-    "}",
-    "",
-    "vec3 plasma(vec2 uv, vec2 m, float t){",
-    "  vec2 p = uv * 6.0 - 3.0;",
-    "  p += (m - 0.5) * 2.0;",
-    "  float v = sin(p.x + t) + sin(p.y + t * 1.3) + sin((p.x + p.y) * 0.7 + t * 0.7) + sin(length(p) * 1.6 - t * 1.6);",
-    "  v *= 0.25;",
-    "  vec3 col = 0.5 + 0.5 * cos(6.2831 * (v * vec3(0.9, 1.0, 0.6) + vec3(0.28, 0.05, 0.45)));",
-    "  col *= vec3(0.25, 1.0, 0.5);",
-    "  float md = distance(uv * vec2(1.6, 1.0), m * vec2(1.6, 1.0));",
-    "  col += vec3(0.0, 1.0, 0.4) * pow(max(0.0, 1.0 - md), 4.0) * 0.6;",
-    "  return col * 0.85;",
-    "}",
-    "",
-    "vec3 warp(vec2 uv, vec2 m, float t){",
-    "  vec2 c = uv - 0.5 - (m - 0.5) * 0.15;",
-    "  c.x *= 1.6;",
-    "  float r = length(c);",
-    "  float a = atan(c.y, c.x);",
-    "  float tunnel = fbm(vec2(a * 1.9, 1.4 / max(r, 0.02) - t * 0.7));",
-    "  vec3 col = mix(vec3(0.01, 0.02, 0.05), vec3(0.0, 0.5, 0.28), smoothstep(0.3, 0.9, tunnel));",
-    "  col = mix(col, vec3(0.4, 0.2, 0.8), smoothstep(0.55, 1.0, fbm(vec2(a * 3.0 + 7.0, 1.0 / max(r, 0.02) - t * 0.5))) * 0.6);",
-    "  vec2 sp = (uv - 0.5) * (1.0 + t * 0.0);",
-    "  float starLayer = 0.0;",
-    "  for (int i = 0; i < 3; i++) {",
-    "    float fi = float(i);",
-    "    vec2 g = fract(sp * (14.0 + fi * 11.0) + vec2(t * (0.11 + fi * 0.07), t * 0.03)) - 0.5;",
-    "    float d = length(g);",
-    "    starLayer += smoothstep(0.08, 0.0, d) * (0.4 + fi * 0.3);",
-    "  }",
-    "  col += vec3(0.8, 1.0, 0.9) * starLayer * smoothstep(0.05, 0.4, r);",
-    "  col += vec3(0.0, 1.0, 0.5) * pow(max(0.0, 1.0 - r * 1.4), 4.0) * 0.35;",
-    "  return col;",
-    "}",
-    "",
-    "void main(){",
-    "  vec2 uv = gl_FragCoord.xy / u_res;",
-    "  vec2 m = u_mouse;",
-    "  float t = u_time;",
-    "  vec3 col;",
-    "  if (u_mode < 0.5) col = aurora(uv, m, t);",
-    "  else if (u_mode < 1.5) col = synthwave(uv, m, t);",
-    "  else if (u_mode < 2.5) col = plasma(uv, m, t);",
-    "  else col = warp(uv, m, t);",
-    "  col = hueShift(col, u_hue);",
-    "  col *= u_glow;",
-    "  vec2 vg = uv - 0.5;",
-    "  col *= 1.0 - dot(vg, vg) * 0.55;",
-    "  col = col / (col + 0.85) * 1.55;",
-    "  gl_FragColor = vec4(col, 1.0);",
-    "}"
-  ].join("\n");
-
-  function compile(type, src){
-    var s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.warn(gl.getShaderInfoLog(s));
-      return null;
-    }
-    return s;
-  }
-  var vs = compile(gl.VERTEX_SHADER, VERT);
-  var fs = compile(gl.FRAGMENT_SHADER, FRAG);
-  if (!vs || !fs) {
-    document.getElementById("fallbackNote").classList.add("show");
-    return;
-  }
-  var prog = gl.createProgram();
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-
-  var buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
-  var loc = gl.getAttribLocation(prog, "a_pos");
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-  var U = {
-    res: gl.getUniformLocation(prog, "u_res"),
-    time: gl.getUniformLocation(prog, "u_time"),
-    mouse: gl.getUniformLocation(prog, "u_mouse"),
-    mode: gl.getUniformLocation(prog, "u_mode"),
-    hue: gl.getUniformLocation(prog, "u_hue"),
-    glow: gl.getUniformLocation(prog, "u_glow")
-  };
-
-  function resize(){
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    var w = Math.floor(window.innerWidth * dpr);
-    var h = Math.floor(window.innerHeight * dpr);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w; canvas.height = h;
-      gl.viewport(0, 0, w, h);
-    }
-  }
-  window.addEventListener("resize", resize);
-  resize();
-
-  window.addEventListener("pointermove", function(ev){
-    state.tmx = ev.clientX / window.innerWidth;
-    state.tmy = 1.0 - ev.clientY / window.innerHeight;
-  }, { passive: true });
-
-  /* Controls */
-  var presetBtns = document.querySelectorAll(".preset");
-  presetBtns.forEach(function(btn){
-    btn.addEventListener("click", function(){
-      state.mode = parseInt(btn.getAttribute("data-mode"), 10);
-      presetBtns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
-    });
+  var presetBtns=document.querySelectorAll(".preset");
+  function setMode(mode){if(mode===state.mode)return;state.prevMode=state.mode;state.mode=mode;state.blend=0;presetBtns.forEach(function(b){b.setAttribute("aria-pressed",parseInt(b.getAttribute("data-mode"),10)===mode?"true":"false")})}
+  presetBtns.forEach(function(btn){btn.addEventListener("click",function(){setMode(parseInt(btn.getAttribute("data-mode"),10))})});
+  function bindSlider(id,outId,fmt,apply){var inp=document.getElementById(id),out=document.getElementById(outId);inp.addEventListener("input",function(){var v=parseFloat(inp.value);out.textContent=fmt(v);apply(v)})}
+  bindSlider("speed","speedOut",function(v){return v.toFixed(2)+"×"},function(v){state.speed=v});
+  bindSlider("hue","hueOut",function(v){return Math.round(v)+"°"},function(v){state.hue=v*Math.PI/180});
+  bindSlider("glow","glowOut",function(v){return v.toFixed(2)},function(v){state.glow=v});
+  document.getElementById("mouseToggle").addEventListener("change",function(ev){state.mouseOn=ev.target.checked;if(!state.mouseOn){state.tmx=.5;state.tmy=.5}});
+  document.getElementById("randomBtn").addEventListener("click",function(){
+    setMode(Math.floor(Math.random()*4));
+    var hue=Math.round(Math.random()*240-120),speed=Math.round((.4+Math.random()*1.6)*20)/20,glow=Math.round((.7+Math.random()*.9)*20)/20;
+    function set(id,outId,val,txt){document.getElementById(id).value=val;document.getElementById(outId).textContent=txt}
+    set("hue","hueOut",hue,hue+"°");state.hue=hue*Math.PI/180;
+    set("speed","speedOut",speed,speed.toFixed(2)+"×");state.speed=speed;
+    set("glow","glowOut",glow,glow.toFixed(2));state.glow=glow;
+    if(state.paused){state.paused=false;syncPause()}
   });
 
-  function bindSlider(id, outId, fmt, apply){
-    var input = document.getElementById(id), out = document.getElementById(outId);
-    input.addEventListener("input", function(){
-      var v = parseFloat(input.value);
-      out.textContent = fmt(v);
-      apply(v);
-    });
-  }
-  bindSlider("speed", "speedOut", function(v){ return v.toFixed(2) + "×"; }, function(v){ state.speed = v; });
-  bindSlider("hue", "hueOut", function(v){ return Math.round(v) + "°"; }, function(v){ state.hue = v * Math.PI / 180; });
-  bindSlider("glow", "glowOut", function(v){ return v.toFixed(2); }, function(v){ state.glow = v; });
-
-  document.getElementById("mouseToggle").addEventListener("change", function(ev){
-    state.mouseOn = ev.target.checked;
-    if (!state.mouseOn) { state.tmx = 0.5; state.tmy = 0.5; }
-  });
-
-  document.getElementById("randomBtn").addEventListener("click", function(){
-    var mode = Math.floor(Math.random() * 4);
-    state.mode = mode;
-    presetBtns.forEach(function(b){ b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-mode"),10) === mode ? "true" : "false"); });
-    var hue = Math.round(Math.random() * 240 - 120);
-    var speed = Math.round((0.4 + Math.random() * 1.6) * 20) / 20;
-    var glow = Math.round((0.7 + Math.random() * 0.9) * 20) / 20;
-    var set = function(id, outId, val, txt){
-      var el = document.getElementById(id);
-      el.value = val;
-      document.getElementById(outId).textContent = txt;
-    };
-    set("hue", "hueOut", hue, hue + "°"); state.hue = hue * Math.PI / 180;
-    set("speed", "speedOut", speed, speed.toFixed(2) + "×"); state.speed = speed;
-    set("glow", "glowOut", glow, glow.toFixed(2)); state.glow = glow;
-    if (state.paused) { state.paused = false; syncPauseBtn(); }
-  });
-
-  /* Render loop */
-  var start = performance.now();
-  var simTime = 0, lastNow = start;
-  var frames = 0, fpsLast = start;
-  var fpsVal = document.getElementById("fpsVal");
-  var visible = true;
-  document.addEventListener("visibilitychange", function(){ visible = !document.hidden; lastNow = performance.now(); });
-
-  function frame(now){
-    requestAnimationFrame(frame);
-    if (!visible) return;
-    var dt = Math.min((now - lastNow) / 1000, 0.05);
-    lastNow = now;
-    if (!state.paused) simTime += dt * state.speed;
-    state.mx += (state.tmx - state.mx) * 0.045;
-    state.my += (state.tmy - state.my) * 0.045;
-
-    gl.uniform2f(U.res, canvas.width, canvas.height);
-    gl.uniform1f(U.time, simTime);
-    gl.uniform2f(U.mouse, state.mx, state.my);
-    gl.uniform1f(U.mode, state.mode);
-    gl.uniform1f(U.hue, state.hue);
-    gl.uniform1f(U.glow, state.glow);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    frames++;
-    if (now - fpsLast >= 1000) {
-      fpsVal.textContent = Math.round(frames * 1000 / (now - fpsLast)) + " fps";
-      frames = 0; fpsLast = now;
-    }
-  }
+  var start=performance.now(),simTime=0,lastNow=start,frames=0,fpsLast=start,fpsVal=document.getElementById("fpsVal"),visible=true;
+  document.addEventListener("visibilitychange",function(){visible=!document.hidden;lastNow=performance.now()});
+  function frame(now){requestAnimationFrame(frame);if(!visible)return;var dt=Math.min((now-lastNow)/1000,.05);lastNow=now;
+    if(!state.paused)simTime+=dt*state.speed;
+    if(state.blend<1)state.blend=Math.min(1,state.blend+dt/1.15);
+    state.energy*=Math.pow(.35,dt); // decay stir energy
+    state.mx+=(state.tmx-state.mx)*.045;state.my+=(state.tmy-state.my)*.045;
+    gl.uniform2f(U.u_res,canvas.width,canvas.height);gl.uniform1f(U.u_time,simTime);
+    gl.uniform2f(U.u_mouse,state.mx,state.my);gl.uniform1f(U.u_mode,state.mode);gl.uniform1f(U.u_modePrev,state.prevMode);gl.uniform1f(U.u_blend,state.blend);
+    gl.uniform1f(U.u_hue,state.hue);gl.uniform1f(U.u_glow,state.glow);gl.uniform1f(U.u_energy,state.mouseOn?state.energy:0);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    frames++;if(now-fpsLast>=1000){fpsVal.textContent=Math.round(frames*1000/(now-fpsLast))+" fps";frames=0;fpsLast=now}}
   requestAnimationFrame(frame);
 })();
 </script>
