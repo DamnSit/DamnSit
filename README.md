@@ -1,51 +1,67 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Android-00FF00?style=for-the-badge&logo=android&logoColor=00FF00" alt="Android">
+  <img src="./assets/banner.svg" alt="DamnSit — Code with AI" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://damnsit.github.io/DamnSit/">
+    <img src="https://img.shields.io/badge/▶_OPEN_LIVE_WEBGL_PROFILE-00FF88?style=for-the-badge&logo=webgl&logoColor=black" alt="Open live WebGL profile">
+  </a>
+  <img src="https://img.shields.io/badge/Platform-Android-0d1117?style=for-the-badge&logo=android&logoColor=00FF88" alt="Android">
+  <img src="https://img.shields.io/badge/Terminal-Termux-0d1117?style=for-the-badge&logo=gnubash&logoColor=00FF88" alt="Termux">
+</p>
+
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=19&weight=700&pause=1200&color=00FF88&background=00000000&center=true&vCenter=true&width=760&height=52&lines=%24+whoami+%E2%86%92+DamnSit;%24+build+%--android+%--ai+%--open-source;%24+ship+it." alt="Typing animation">
 </p>
 
 ---
 
-## 📡 Connect
+## `~/about`
+
+```console
+$ whoami
+DamnSit
+
+$ focus
+Android · Termux · AI tooling · automation · open source
+
+$ currently
+Making AI coding tools run natively where they shouldn't: on a phone.
+```
+
+## `~/connect`
 
 <p align="center">
-  <a href="https://t.me/XurXuo" target="_blank">
+  <a href="https://t.me/XurXuo">
     <img src="https://img.shields.io/badge/Telegram-@XurXuo-2CAAD2?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram">
   </a>
-  <a href="https://github.com/DamnSit" target="_blank">
-    <img src="https://img.shields.io/badge/GitHub-DamnSit-00FF00?style=for-the-badge&logo=github&logoColor=black" alt="GitHub">
+  <a href="https://github.com/DamnSit">
+    <img src="https://img.shields.io/badge/GitHub-DamnSit-00FF88?style=for-the-badge&logo=github&logoColor=black" alt="GitHub">
   </a>
 </p>
 
----
+## `~/featured`
 
-## 📂 Featured Projects
+| Project | What it does | Status |
+| :--- | :--- | :---: |
+| [**claude-code-termux**](https://github.com/DamnSit/claude-code-termux) | Run Claude Code natively on Android via Termux | `● active` |
+| [**open-code-termux**](https://github.com/DamnSit/open-code-termux) | Run opencode natively on Android via Termux | `● active` |
+| [**xurxuo-claude**](https://www.npmjs.com/package/@xurxuo/claude-code-termux) | npm package for Claude Code Termux | `● published` |
 
-| Project | Description | Status |
-|---------|-------------|--------|
-| [claude-code-termux](https://github.com/DamnSit/claude-code-termux) | Run Claude Code natively on Android via Termux | Active |
-| [open-code-termux](https://github.com/DamnSit/open-code-termux) | Run opencode natively on Android via Termux | Active |
-| [xurxuo-claude](https://www.npmjs.com/package/@xurxuo/claude-code-termux) | npm package for Claude Code Termux | Published |
-
----
+## `~/stack`
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&weight=700&pause=1500&color=00FF00&background=0d1117&center=true&vCenter=true&width=700&height=100&multiline=true&repeat=true&random=false&lines=Hey%2C+I%27m+DamnSit!;Building+cool+stuff+with+Claude+Code;Open+Source+%7C+Automation+%7C+AI;Explore+my+repos!+%E2%86%92" alt="Typing SVG">
+  <img src="https://skillicons.dev/icons?i=android,linux,bash,nodejs,python,git,github&theme=dark" alt="Tech stack">
 </p>
-
----
 
 <details>
-<summary><b>⚡ More Stats</b></summary>
+<summary><b><code>~/stats</code> — expand</b></summary>
 
----
-
-## 📊 GitHub Stats
+<br>
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=DamnSit&theme=highcontrast&bg_color=0d1117&border_color=00FF00&title_color=00FF00&text_color=00FF00&icon_color=00FF00" alt="GitHub Stats">
-</p>
-
-<p align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=DamnSit&theme=highcontrast&background=0d1117&border=00FF00&stroke=00FF00&fire=00FF00&ring=00FF00&sideNums=00FF00&currStreakNum=00FF00&sideLabels=00FF00&currStreakLabel=00FF00&strokeLine=00FF00&layout=compact" alt="GitHub Streak">
+  <img height="170" src="https://github-readme-stats.vercel.app/api?username=DamnSit&show_icons=true&theme=highcontrast&bg_color=0d1117&border_color=00FF88&title_color=00FF88&text_color=d8ffe8&icon_color=00FF88" alt="GitHub stats">
+  <img height="170" src="https://github-readme-streak-stats.herokuapp.com/?user=DamnSit&theme=highcontrast&background=0d1117&border=00FF88&stroke=00FF88&fire=00FF88&ring=00FF88&sideNums=d8ffe8&currStreakNum=00FF88&sideLabels=d8ffe8&currStreakLabel=00FF88&dates=7dffb2" alt="GitHub streak">
 </p>
 
 </details>
@@ -53,5 +69,5 @@
 ---
 
 <p align="center">
-  <sub>Made with 🍻 and AI</sub>
+  <sub><code>made with 🍻 + AI · no desktop required</code></sub>
 </p>
