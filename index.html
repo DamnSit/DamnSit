@@ -176,7 +176,7 @@
 
 <header class="topbar"><div class="topbar-in">
   <div class="live-dot"><i></i><span>System Online · Live Shader</span></div>
-  <nav class="topnav" aria-label="Sections"><a href="#about">About</a><a href="#projects">Projects</a><a href="#stack">Stack</a><a href="#connect">Connect</a></nav>
+  <nav class="topnav" aria-label="Sections"><a href="#about">About</a><a href="#stack">Stack</a><a href="#connect">Connect</a></nav>
 </div></header>
 
 <main>
@@ -191,22 +191,6 @@
     </div>
     <div class="hero-meta"><span><span class="k">PLATFORM</span><b>Android</b></span><span><span class="k">SHELL</span><b>Termux</b></span><span><span class="k">FOCUS</span><b>AI Tooling · Ports · Automation</b></span><span><span class="k">STATUS</span><b>Shipping</b></span></div>
 
-    <div class="lab" id="lab" aria-label="WebGL shader controls">
-      <div class="lab-head"><div class="lab-title">Shader Lab <small>— triple-warped fluid, ACES filmic, live. Drag the sliders.</small></div>
-      <div class="lab-actions"><button class="chip-btn" id="randomBtn" type="button">⚄ Randomize</button><button class="chip-btn" id="pauseBtn" type="button" aria-pressed="false">❚❚ Pause</button></div></div>
-      <div class="presets" role="group" aria-label="Shader presets">
-        <button class="chip-btn preset" type="button" data-mode="0" aria-pressed="true">✦ Nebula Drift</button>
-        <button class="chip-btn preset" type="button" data-mode="1" aria-pressed="false">◈ Liquid Silk</button>
-        <button class="chip-btn preset" type="button" data-mode="2" aria-pressed="false">◎ Solar Plasma</button>
-        <button class="chip-btn preset" type="button" data-mode="3" aria-pressed="false">⬢ Event Horizon</button>
-      </div>
-      <div class="sliders">
-        <div class="slider"><label for="speed">Flow speed <output id="speedOut">1.00×</output></label><input type="range" id="speed" min="0" max="2.5" step="0.05" value="1" /></div>
-        <div class="slider"><label for="hue">Hue shift <output id="hueOut">0°</output></label><input type="range" id="hue" min="-180" max="180" step="1" value="0" /></div>
-        <div class="slider"><label for="glow">Glow intensity <output id="glowOut">1.00</output></label><input type="range" id="glow" min="0.3" max="1.8" step="0.05" value="1" /></div>
-      </div>
-      <div class="lab-foot"><label class="toggle"><input type="checkbox" id="mouseToggle" checked /> Mouse-reactive field — move to stir the fluid</label><div class="fps" id="fpsReadout">renderer <b>WebGL · domain-warp fbm</b> · <b id="fpsVal">— fps</b></div></div>
-    </div>
   </div>
 
   <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"><span>Open Source</span><span class="solid">✦</span><span>Termux</span><span class="solid">✦</span><span>Claude Code</span><span class="solid">✦</span><span>Android</span><span class="solid">✦</span><span>Automation</span><span class="solid">✦</span><span>AI Tooling</span><span class="solid">✦</span><span>OpenCode</span><span class="solid">✦</span></div></div>
@@ -224,25 +208,8 @@
     </div>
   </section>
 
-  <section id="projects" class="wrap">
-    <div class="sec-head reveal"><span class="sec-index">02</span><h2>Featured projects</h2><p>The Termux trilogy — the work the profile is known for. Every card opens the real repo.</p></div>
-    <div class="featured">
-      <a class="card reveal" href="https://github.com/DamnSit/claude-code-termux" target="_blank" rel="noopener"><div class="card-top"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><span class="status active">● Active</span></div><h3>claude-code-termux</h3><p>Run Claude Code natively on Android via Termux. The full agentic coding CLI — file edits, shell, git — from your pocket.</p><span class="card-link">View repository <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span></a>
-      <a class="card reveal" href="https://github.com/DamnSit/open-code-termux" target="_blank" rel="noopener"><div class="card-top"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span class="status active">● Active</span></div><h3>open-code-termux</h3><p>Run opencode natively on Android via Termux. The open-source AI coding agent, untethered from the desktop.</p><span class="card-link">View repository <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span></a>
-      <a class="card reveal" href="https://www.npmjs.com/package/@xurxuo/claude-code-termux" target="_blank" rel="noopener"><div class="card-top"><span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg></span><span class="status pub">◆ Published</span></div><h3>@xurxuo/claude-code-termux</h3><p>The npm package for Claude Code on Termux. One global install and your Android terminal becomes an AI dev environment.</p><span class="card-link">View on npm <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span></a>
-    </div>
-    <div class="repo-grid">
-      <a class="repo reveal" href="https://github.com/DamnSit/antigravity-android" target="_blank" rel="noopener"><span class="name">antigravity-android</span><p>Google Antigravity standalone for Android — autonomous ARM64 client &amp; freeform environment.</p><span class="lang"><i style="background:#f1e05a"></i>JavaScript</span></a>
-      <a class="repo reveal" href="https://github.com/DamnSit/rea" target="_blank" rel="noopener"><span class="name">rea</span><p>Reverse engineer anything with agents — from app behavior down to native binaries.</p><span class="lang"><i style="background:#3178c6"></i>TypeScript</span></a>
-      <a class="repo reveal" href="https://github.com/DamnSit/craft-anything" target="_blank" rel="noopener"><span class="name">craft-anything</span><p>Understand how any software works — and craft your own.</p><span class="lang"><i style="background:#dea584"></i>Rust</span></a>
-      <a class="repo reveal" href="https://github.com/DamnSit/humanizer" target="_blank" rel="noopener"><span class="name">humanizer</span><p>Agent skill that removes signs of AI-generated writing from text.</p><span class="lang"><i style="background:#3572A5"></i>Python</span></a>
-      <a class="repo reveal" href="https://github.com/DamnSit/Fushi" target="_blank" rel="noopener"><span class="name">Fushi</span><p>Immersion language-learning suite: EPUB reader, subtitle lookup, audiobook sync &amp; one-tap Anki mining.</p><span class="lang"><i style="background:#00B4AB"></i>Dart</span></a>
-      <a class="repo reveal" href="https://github.com/DamnSit/taste-skill" target="_blank" rel="noopener"><span class="name">taste-skill</span><p>Gives your AI good taste — stops it from generating boring, generic slop.</p><span class="lang"><i style="background:#f1e05a"></i>JavaScript</span></a>
-    </div>
-  </section>
-
   <section id="stack" class="wrap">
-    <div class="sec-head reveal"><span class="sec-index">03</span><h2>The arsenal</h2><p>Languages and tools pulled from across the public repos — whatever the port demands.</p></div>
+    <div class="sec-head reveal"><span class="sec-index">02</span><h2>The arsenal</h2><p>Languages and tools pulled from across the public repos — whatever the port demands.</p></div>
     <div class="stack-row reveal"><span class="stack-chip"><i></i>Android</span><span class="stack-chip"><i></i>Termux</span><span class="stack-chip"><i></i>Claude Code</span><span class="stack-chip"><i></i>opencode</span><span class="stack-chip"><i></i>TypeScript</span><span class="stack-chip"><i></i>JavaScript</span><span class="stack-chip"><i></i>Python</span><span class="stack-chip"><i></i>Rust</span><span class="stack-chip"><i></i>Kotlin</span><span class="stack-chip"><i></i>Dart</span><span class="stack-chip"><i></i>Node.js</span><span class="stack-chip"><i></i>npm</span><span class="stack-chip"><i></i>Git</span><span class="stack-chip"><i></i>AI Agents</span></div>
   </section>
 
@@ -279,10 +246,7 @@
   var canvas=document.getElementById("gl");
   var gl=canvas.getContext("webgl",{antialias:false,alpha:false,powerPreference:"high-performance"})||canvas.getContext("experimental-webgl");
   var state={mode:0,prevMode:0,blend:1,speed:1,hue:0,glow:1,mouseOn:true,paused:reduced,mx:.5,my:.5,tmx:.5,tmy:.5,energy:0};
-  var pauseBtn=document.getElementById("pauseBtn");
-  function syncPause(){pauseBtn.textContent=state.paused?"▶ Resume":"❚❚ Pause";pauseBtn.setAttribute("aria-pressed",state.paused?"true":"false")}
-  pauseBtn.addEventListener("click",function(){state.paused=!state.paused;syncPause()}); if(reduced)syncPause();
-  if(!gl){document.getElementById("fallbackNote").classList.add("show");document.getElementById("fpsReadout").innerHTML="renderer <b>CSS fallback</b>";document.body.style.background="radial-gradient(900px 600px at 80% 0%,#0d2b1a,#030604 60%)";return}
+  if(!gl){document.getElementById("fallbackNote").classList.add("show");document.body.style.background="radial-gradient(900px 600px at 80% 0%,#0d2b1a,#030604 60%)";return}
 
   var VERT="attribute vec2 a_pos;void main(){gl_Position=vec4(a_pos,0.,1.);}";
   // === CINEMATIC SHADER: triple domain-warped FBM + IQ palettes + ACES + grain + stars ===
@@ -373,25 +337,7 @@
   var lastPX=.5,lastPY=.5;
   addEventListener("pointermove",function(ev){state.tmx=ev.clientX/innerWidth;state.tmy=1-ev.clientY/innerHeight;var v=Math.abs(state.tmx-lastPX)+Math.abs(state.tmy-lastPY);state.energy=Math.min(1.6,state.energy+v*7);lastPX=state.tmx;lastPY=state.tmy},{passive:true});
 
-  var presetBtns=document.querySelectorAll(".preset");
-  function setMode(mode){if(mode===state.mode)return;state.prevMode=state.mode;state.mode=mode;state.blend=0;presetBtns.forEach(function(b){b.setAttribute("aria-pressed",parseInt(b.getAttribute("data-mode"),10)===mode?"true":"false")})}
-  presetBtns.forEach(function(btn){btn.addEventListener("click",function(){setMode(parseInt(btn.getAttribute("data-mode"),10))})});
-  function bindSlider(id,outId,fmt,apply){var inp=document.getElementById(id),out=document.getElementById(outId);inp.addEventListener("input",function(){var v=parseFloat(inp.value);out.textContent=fmt(v);apply(v)})}
-  bindSlider("speed","speedOut",function(v){return v.toFixed(2)+"×"},function(v){state.speed=v});
-  bindSlider("hue","hueOut",function(v){return Math.round(v)+"°"},function(v){state.hue=v*Math.PI/180});
-  bindSlider("glow","glowOut",function(v){return v.toFixed(2)},function(v){state.glow=v});
-  document.getElementById("mouseToggle").addEventListener("change",function(ev){state.mouseOn=ev.target.checked;if(!state.mouseOn){state.tmx=.5;state.tmy=.5}});
-  document.getElementById("randomBtn").addEventListener("click",function(){
-    setMode(Math.floor(Math.random()*4));
-    var hue=Math.round(Math.random()*240-120),speed=Math.round((.4+Math.random()*1.6)*20)/20,glow=Math.round((.7+Math.random()*.9)*20)/20;
-    function set(id,outId,val,txt){document.getElementById(id).value=val;document.getElementById(outId).textContent=txt}
-    set("hue","hueOut",hue,hue+"°");state.hue=hue*Math.PI/180;
-    set("speed","speedOut",speed,speed.toFixed(2)+"×");state.speed=speed;
-    set("glow","glowOut",glow,glow.toFixed(2));state.glow=glow;
-    if(state.paused){state.paused=false;syncPause()}
-  });
-
-  var start=performance.now(),simTime=0,lastNow=start,frames=0,fpsLast=start,fpsVal=document.getElementById("fpsVal"),visible=true;
+  var start=performance.now(),simTime=0,lastNow=start,visible=true;
   document.addEventListener("visibilitychange",function(){visible=!document.hidden;lastNow=performance.now()});
   function frame(now){requestAnimationFrame(frame);if(!visible)return;var dt=Math.min((now-lastNow)/1000,.05);lastNow=now;
     if(!state.paused)simTime+=dt*state.speed;
@@ -401,8 +347,7 @@
     gl.uniform2f(U.u_res,canvas.width,canvas.height);gl.uniform1f(U.u_time,simTime);
     gl.uniform2f(U.u_mouse,state.mx,state.my);gl.uniform1f(U.u_mode,state.mode);gl.uniform1f(U.u_modePrev,state.prevMode);gl.uniform1f(U.u_blend,state.blend);
     gl.uniform1f(U.u_hue,state.hue);gl.uniform1f(U.u_glow,state.glow);gl.uniform1f(U.u_energy,state.mouseOn?state.energy:0);
-    gl.drawArrays(gl.TRIANGLES,0,3);
-    frames++;if(now-fpsLast>=1000){fpsVal.textContent=Math.round(frames*1000/(now-fpsLast))+" fps";frames=0;fpsLast=now}}
+    gl.drawArrays(gl.TRIANGLES,0,3);}
   requestAnimationFrame(frame);
 })();
 </script>
