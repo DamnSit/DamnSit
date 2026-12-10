@@ -9,45 +9,58 @@
     <title>DamnSit — Code with AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script>document.documentElement.classList.add('js');</script>
     <style>
+      /* ============ shadcn/ui design tokens (zinc) + one accent ============ */
       :root{
-        --bg:#f6f7fd;
-        --bg-soft:#eef0fb;
-        --surface:#ffffff;
-        --ink:#191c2e;
-        --ink-2:#4c5069;
-        --ink-3:#83879f;
-        --line:#e2e4f2;
-        --violet:#6c5ce7;
-        --violet-deep:#5546d8;
-        --violet-soft:#e7e3ff;
-        --mint:#17b8a6;
-        --mint-soft:#d8f5f0;
-        --pink:#ff7a93;
-        --pink-soft:#ffe3e9;
-        --amber:#ffb02e;
-        --shadow:0 24px 60px -24px rgba(85,70,216,.28);
-        --radius:28px;
+        --background:#ffffff;
+        --background-soft:#fafafa;
+        --foreground:#09090b;
+        --card:#ffffff;
+        --card-foreground:#09090b;
+        --muted:#f4f4f5;
+        --muted-foreground:#71717a;
+        --faint:#a1a1aa;
+        --border:#e4e4e7;
+        --border-strong:#d4d4d8;
+        --primary:#18181b;
+        --primary-foreground:#fafafa;
+        --accent:#6d5df6;
+        --accent-deep:#5748d8;
+        --accent-soft:#efedfe;
+        --accent-foreground:#ffffff;
+        --mint:#0d9488;
+        --ring:rgba(109,93,246,.35);
+        --shadow-xs:0 1px 2px rgba(9,9,11,.05);
+        --shadow-sm:0 1px 3px rgba(9,9,11,.06), 0 8px 24px -16px rgba(9,9,11,.18);
+        --shadow-lg:0 24px 64px -28px rgba(9,9,11,.25);
+        --radius:0.75rem;
+        --ease:cubic-bezier(.22,1,.36,1);
       }
       @media (prefers-color-scheme: dark){
         :root{
-          --bg:#101222;
-          --bg-soft:#161832;
-          --surface:#1a1c38;
-          --ink:#f2f3ff;
-          --ink-2:#b9bce0;
-          --ink-3:#7e82a8;
-          --line:#2a2d52;
-          --violet:#9d8fff;
-          --violet-deep:#b3a8ff;
-          --violet-soft:#2b2760;
-          --mint:#3fd6c4;
-          --mint-soft:#123c3a;
-          --pink:#ff93a9;
-          --pink-soft:#46222f;
-          --amber:#ffc154;
-          --shadow:0 24px 60px -24px rgba(0,0,0,.6);
+          --background:#09090b;
+          --background-soft:#0c0c0e;
+          --foreground:#fafafa;
+          --card:#101012;
+          --card-foreground:#fafafa;
+          --muted:#18181b;
+          --muted-foreground:#a1a1aa;
+          --faint:#63636b;
+          --border:#232326;
+          --border-strong:#2e2e33;
+          --primary:#fafafa;
+          --primary-foreground:#18181b;
+          --accent:#a79dff;
+          --accent-deep:#c0b9ff;
+          --accent-soft:#221f45;
+          --accent-foreground:#14122b;
+          --mint:#2dd4bf;
+          --ring:rgba(167,157,255,.4);
+          --shadow-xs:0 1px 2px rgba(0,0,0,.4);
+          --shadow-sm:0 1px 3px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.6);
+          --shadow-lg:0 24px 64px -28px rgba(0,0,0,.8);
         }
       }
 
@@ -55,123 +68,196 @@
       html{ scroll-behavior:smooth; }
       body{
         margin:0;
-        font-family:"DM Sans", system-ui, sans-serif;
-        background:var(--bg);
-        color:var(--ink);
+        font-family:"Inter", system-ui, -apple-system, sans-serif;
+        background:var(--background);
+        color:var(--foreground);
         line-height:1.6;
+        letter-spacing:-0.011em;
         -webkit-font-smoothing:antialiased;
+        text-rendering:optimizeLegibility;
         padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
         overflow-x:hidden;
       }
-      ::selection{ background:var(--violet); color:#fff; }
+      ::selection{ background:var(--accent); color:#fff; }
       a{ color:inherit; }
-      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]){ min-height:2rem; }
+      button{ font:inherit; color:inherit; }
       a, .btn{ -webkit-tap-highlight-color:transparent; }
+      :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
 
       .wrap{ max-width:1120px; margin:0 auto; padding:0 24px; }
+      .mono{ font-family:"JetBrains Mono", monospace; }
 
-      /* ---------- Nav ---------- */
+      /* subtle dotted backdrop, 21st.dev-style soft wash (static, autonomous) */
+      .hero-backdrop{
+        position:absolute; inset:0; overflow:hidden; pointer-events:none;
+        background:
+          radial-gradient(560px 320px at 18% -60px, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
+          radial-gradient(640px 360px at 86% -80px, color-mix(in srgb, #7dd3fc 12%, transparent), transparent 70%);
+      }
+      .hero-backdrop::after{
+        content:""; position:absolute; inset:0;
+        background-image:radial-gradient(color-mix(in srgb, var(--foreground) 9%, transparent) 1px, transparent 1px);
+        background-size:22px 22px;
+        -webkit-mask-image:linear-gradient(to bottom, black 0%, transparent 78%);
+        mask-image:linear-gradient(to bottom, black 0%, transparent 78%);
+      }
+
+      /* ============ Header ============ */
       header{
         position:sticky; top:0; z-index:50;
-        background:color-mix(in srgb, var(--bg) 82%, transparent);
-        backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-        border-bottom:1px solid transparent;
+        background:color-mix(in srgb, var(--background) 78%, transparent);
+        backdrop-filter:blur(12px) saturate(1.4); -webkit-backdrop-filter:blur(12px) saturate(1.4);
+        border-bottom:1px solid var(--border);
       }
-      .nav{ display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:72px; }
-      .logo{ font-family:"M PLUS Rounded 1c", sans-serif; font-weight:800; font-size:1.3rem; letter-spacing:.01em; text-decoration:none; display:inline-flex; align-items:center; gap:10px; min-height:44px; }
-      .logo .dot{ width:10px; height:10px; border-radius:50%; background:var(--mint); box-shadow:0 0 0 5px var(--mint-soft); }
-      .logo em{ font-style:normal; color:var(--violet); }
-      .nav-links{ display:flex; align-items:center; gap:6px; }
+      .nav{ display:flex; align-items:center; gap:24px; min-height:60px; }
+      .logo{ display:inline-flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; font-size:.98rem; letter-spacing:-0.02em; min-height:44px; }
+      .logo-mark{
+        width:28px; height:28px; border-radius:8px; flex:none;
+        background:var(--primary); color:var(--primary-foreground);
+        display:flex; align-items:center; justify-content:center;
+        font-family:"JetBrains Mono", monospace; font-size:.72rem; font-weight:600;
+      }
+      .logo em{ font-style:normal; color:var(--accent); }
+      .nav-links{ display:flex; align-items:center; gap:2px; margin-left:8px; }
       .nav-links a{
-        text-decoration:none; font-weight:500; font-size:.95rem; color:var(--ink-2);
-        padding:10px 16px; border-radius:999px; min-height:44px; display:inline-flex; align-items:center;
-        transition:color .25s ease, background .25s ease;
+        text-decoration:none; font-size:.875rem; font-weight:500; color:var(--muted-foreground);
+        padding:8px 12px; border-radius:8px; min-height:40px; display:inline-flex; align-items:center;
+        transition:color .2s ease, background .2s ease;
       }
-      .nav-links a:hover{ color:var(--ink); background:var(--bg-soft); }
-      .nav-links a.nav-cta{ background:var(--ink); color:var(--bg); font-weight:700; }
-      .nav-links a.nav-cta:hover{ background:var(--violet-deep); color:#fff; }
+      .nav-links a:hover{ color:var(--foreground); background:var(--muted); }
+      .nav-right{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+      .gh-chip{
+        display:inline-flex; align-items:center; gap:7px; text-decoration:none;
+        font-size:.82rem; font-weight:500; color:var(--muted-foreground);
+        border:1px solid var(--border); border-radius:999px; padding:6px 12px; min-height:36px;
+        transition:border-color .2s ease, color .2s ease, background .2s ease;
+      }
+      .gh-chip:hover{ color:var(--foreground); border-color:var(--border-strong); background:var(--muted); }
+      .gh-chip svg{ width:15px; height:15px; }
 
-      /* ---------- Hero ---------- */
-      .hero{ padding:72px 0 96px; }
-      .hero-grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center; }
-      .status{
-        display:inline-flex; align-items:center; gap:9px;
-        background:var(--surface); border:1px solid var(--line);
-        padding:8px 16px 8px 12px; border-radius:999px;
-        font-size:.85rem; font-weight:600; color:var(--ink-2);
-      }
-      .status .pulse{ width:8px; height:8px; border-radius:50%; background:var(--mint); animation:pulse 2.4s ease-in-out infinite; }
-      @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--mint) 45%, transparent);} 55%{ box-shadow:0 0 0 7px transparent;} }
-      h1{
-        font-family:"M PLUS Rounded 1c", sans-serif; font-weight:800;
-        font-size:clamp(2.7rem, 6vw, 4.4rem); line-height:1.08; letter-spacing:-.01em;
-        margin:26px 0 8px;
-      }
-      h1 .grad{
-        background:linear-gradient(92deg, var(--violet) 10%, var(--pink) 55%, var(--amber) 100%);
-        -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
-      }
-      .hero-sub{
-        font-family:"JetBrains Mono", monospace; font-size:.95rem; font-weight:600;
-        color:var(--mint); margin:14px 0 0; letter-spacing:.02em;
-      }
-      .hero-lead{ font-size:1.13rem; color:var(--ink-2); max-width:34rem; margin:18px 0 0; }
-      .hero-lead strong{ color:var(--ink); font-weight:700; }
-      .hero-actions{ display:flex; flex-wrap:wrap; gap:14px; margin-top:36px; }
+      /* ============ Buttons / badges (shadcn) ============ */
       .btn{
-        display:inline-flex; align-items:center; gap:10px; text-decoration:none;
-        font-weight:700; font-size:1rem; padding:14px 28px; border-radius:999px; min-height:52px;
-        transition:transform .3s cubic-bezier(.22,1,.36,1), background .3s ease, box-shadow .3s ease, border-color .3s ease;
+        display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        text-decoration:none; font-weight:500; font-size:.9rem; line-height:1;
+        height:42px; padding:0 20px; border-radius:9px; border:1px solid transparent;
+        cursor:pointer; white-space:nowrap;
+        transition:background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .25s var(--ease), opacity .2s ease;
       }
-      .btn svg{ width:19px; height:19px; flex:none; }
-      .btn-primary{ background:var(--violet); color:#fff; box-shadow:0 14px 30px -12px color-mix(in srgb, var(--violet) 70%, transparent); }
-      .btn-primary:hover{ background:var(--violet-deep); transform:translateY(-2px); }
-      .btn-ghost{ background:var(--surface); border:1px solid var(--line); color:var(--ink); }
-      .btn-ghost:hover{ border-color:var(--violet); color:var(--violet-deep); transform:translateY(-2px); }
-      .hero-meta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:40px; }
+      .btn:active{ transform:scale(.98); }
+      .btn svg{ width:16px; height:16px; flex:none; }
+      .btn-primary{ background:var(--primary); color:var(--primary-foreground); box-shadow:var(--shadow-xs); }
+      .btn-primary:hover{ opacity:.88; }
+      .btn-accent{ background:var(--accent); color:var(--accent-foreground); box-shadow:0 10px 24px -12px var(--ring); }
+      .btn-accent:hover{ background:var(--accent-deep); }
+      .btn-outline{ background:var(--card); border-color:var(--border); color:var(--foreground); box-shadow:var(--shadow-xs); }
+      .btn-outline:hover{ background:var(--muted); border-color:var(--border-strong); }
+      .btn-sm{ height:34px; padding:0 14px; font-size:.85rem; border-radius:8px; }
+      .btn-lg{ height:46px; padding:0 24px; font-size:.95rem; }
+
+      .badge{
+        display:inline-flex; align-items:center; gap:7px;
+        font-size:.78rem; font-weight:500; line-height:1;
+        padding:6px 12px; border-radius:999px; border:1px solid var(--border);
+        background:var(--card); color:var(--muted-foreground); box-shadow:var(--shadow-xs);
+      }
+      .badge .dot{ width:6px; height:6px; border-radius:50%; background:var(--mint); animation:pulse 2.4s ease-in-out infinite; }
+      @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--mint) 45%, transparent);} 55%{ box-shadow:0 0 0 6px transparent;} }
+      .badge-secondary{ background:var(--muted); border-color:transparent; color:var(--foreground); box-shadow:none; }
+      .badge-accent{ background:var(--accent-soft); border-color:transparent; color:var(--accent-deep); box-shadow:none; }
+      .badge-outline{ background:transparent; box-shadow:none; }
+
+      .separator{ height:1px; background:var(--border); border:0; margin:0; }
+
+      /* ============ Reveal motion (Animate UI-style, autonomous) ============ */
+      .js .reveal{ opacity:0; transform:translateY(22px); filter:blur(6px); }
+      .js .reveal.in{
+        opacity:1; transform:none; filter:blur(0);
+        transition:opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease);
+        transition-delay:var(--d, 0s);
+      }
+      @keyframes heroIn{ from{ opacity:0; transform:translateY(26px); filter:blur(8px);} to{ opacity:1; transform:none; filter:blur(0);} }
+      .hero-in{ animation:heroIn 1s var(--ease) both; animation-delay:var(--d, 0s); }
+
+      /* ============ Hero ============ */
+      .hero{ position:relative; padding:88px 0 0; text-align:center; }
+      .hero .badge{ animation:heroIn .9s var(--ease) both; }
+      h1{
+        font-size:clamp(2.6rem, 6.4vw, 4.3rem); font-weight:800; line-height:1.04;
+        letter-spacing:-0.045em; margin:26px auto 0; max-width:15ch; text-wrap:balance;
+      }
+      h1 .accent-word{ color:var(--accent); }
+      h1 .muted-word{ color:var(--faint); }
+      .hero-lead{ font-size:1.13rem; line-height:1.65; color:var(--muted-foreground); max-width:36rem; margin:22px auto 0; text-wrap:balance; }
+      .hero-lead strong{ color:var(--foreground); font-weight:600; }
+      .hero-actions{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:32px; }
+      .hero-meta{ display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:26px; }
       .hero-meta span{
-        font-family:"JetBrains Mono", monospace; font-size:.8rem; font-weight:500;
-        color:var(--ink-2); background:var(--bg-soft); border-radius:8px; padding:7px 12px;
+        font-family:"JetBrains Mono", monospace; font-size:.76rem; font-weight:500;
+        color:var(--muted-foreground); background:var(--muted); border-radius:7px; padding:6px 11px;
       }
 
-      /* ---------- Mascot stage ---------- */
-      .stage{ position:relative; display:flex; justify-content:center; }
-      .stage-arch{
-        position:relative; width:min(420px, 88vw); aspect-ratio:420/500;
-        background:linear-gradient(165deg, var(--violet-soft) 0%, var(--pink-soft) 58%, var(--mint-soft) 115%);
-        border-radius:210px 210px var(--radius) var(--radius);
-        display:flex; align-items:flex-end; justify-content:center;
-        overflow:visible; box-shadow:var(--shadow);
+      /* ============ Showcase window (21st.dev block) ============ */
+      .showcase{ margin-top:64px; text-align:left; }
+      .window{
+        border:1px solid var(--border); border-radius:16px; background:var(--card);
+        box-shadow:var(--shadow-lg); overflow:hidden;
       }
-      .stage-arch::after{
-        content:""; position:absolute; inset:14px;
-        border:1.5px dashed color-mix(in srgb, var(--violet) 35%, transparent);
-        border-radius:200px 200px 20px 20px; pointer-events:none;
+      .window-bar{
+        display:flex; align-items:center; gap:14px;
+        padding:11px 16px; border-bottom:1px solid var(--border); background:var(--background-soft);
       }
-      .mascot{ width:88%; height:auto; display:block; animation:floaty 6s ease-in-out infinite; }
-      @keyframes floaty{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-9px);} }
+      .window-dots{ display:flex; gap:7px; }
+      .window-dots i{ width:11px; height:11px; border-radius:50%; background:var(--border-strong); display:block; }
+      .window-dots i:first-child{ background:#f87171; } .window-dots i:nth-child(2){ background:#fbbf24; } .window-dots i:nth-child(3){ background:#34d399; }
+      .window-url{
+        flex:1; max-width:340px; margin:0 auto; text-align:center;
+        font-family:"JetBrains Mono", monospace; font-size:.74rem; color:var(--muted-foreground);
+        background:var(--muted); border-radius:7px; padding:5px 12px;
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      }
+      .window-body{ display:grid; grid-template-columns:1fr 1fr; }
+      .pane-mascot{
+        position:relative; display:flex; align-items:flex-end; justify-content:center;
+        background:
+          radial-gradient(420px 300px at 50% 0%, var(--accent-soft), transparent 75%),
+          var(--background-soft);
+        border-right:1px solid var(--border);
+        padding:36px 24px 0; overflow:hidden; min-height:420px;
+      }
+      .pane-side{ display:flex; flex-direction:column; }
+      .term{ border-bottom:1px solid var(--border); background:#0c0c10; color:#e4e4e7; }
+      @media (prefers-color-scheme: dark){ .term{ background:#08080a; } }
+      .term-head{
+        display:flex; align-items:center; gap:8px; padding:11px 16px;
+        border-bottom:1px solid rgba(255,255,255,.08);
+        font-family:"JetBrains Mono", monospace; font-size:.74rem; color:#a1a1aa;
+      }
+      .term-head .live{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; color:#5eead4; }
+      .term-head .live i{ width:6px; height:6px; border-radius:50%; background:#2dd4bf; animation:pulse 2.4s ease-in-out infinite; }
+      .term-body{ padding:18px 20px 22px; font-family:"JetBrains Mono", monospace; font-size:.82rem; line-height:2.05; min-height:196px; }
+      .term-body .p{ color:#a78bfa; } .term-body .c{ color:#fafafa; } .term-body .o{ color:#a1a1aa; } .term-body .g{ color:#5eead4; }
+      .cursor{ display:inline-block; width:8px; height:15px; background:#5eead4; vertical-align:-2px; animation:blinkc 1.1s steps(1) infinite; }
+      @keyframes blinkc{ 0%,55%{ opacity:1;} 56%,100%{ opacity:0;} }
+      .pane-facts{ display:grid; grid-template-columns:repeat(3, 1fr); flex:1; }
+      .fact{ padding:20px; display:flex; flex-direction:column; gap:4px; justify-content:center; }
+      .fact + .fact{ border-left:1px solid var(--border); }
+      .fact b{ font-size:1.02rem; font-weight:700; letter-spacing:-0.02em; }
+      .fact span{ font-size:.82rem; color:var(--muted-foreground); line-height:1.45; }
+
+      /* mascot (xuo) — autonomous float / blink / sway only */
+      .mascot-wrap{ position:relative; width:min(320px, 78vw); }
+      .mascot{ width:100%; height:auto; display:block; animation:floaty 6s ease-in-out infinite; }
+      @keyframes floaty{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-8px);} }
       .chip{
-        position:absolute; z-index:3;
-        display:inline-flex; align-items:center; gap:8px;
-        background:var(--surface); border:1px solid var(--line); border-radius:999px;
-        font-family:"JetBrains Mono", monospace; font-size:.78rem; font-weight:600; color:var(--ink);
-        padding:9px 15px; box-shadow:0 12px 28px -14px rgba(25,28,46,.35);
-        animation:floaty 7s ease-in-out infinite;
+        position:absolute; z-index:3; display:inline-flex; align-items:center; gap:7px;
+        background:var(--card); border:1px solid var(--border); border-radius:999px;
+        font-family:"JetBrains Mono", monospace; font-size:.72rem; font-weight:500; color:var(--foreground);
+        padding:7px 12px; box-shadow:var(--shadow-sm); animation:floaty 7s ease-in-out infinite; white-space:nowrap;
       }
-      .chip i{ width:8px; height:8px; border-radius:3px; flex:none; }
-      .chip-a{ top:9%; left:-4%; animation-delay:.6s; }
-      .chip-a i{ background:var(--mint); border-radius:50%; }
-      .chip-b{ top:38%; right:-7%; animation-delay:1.4s; }
-      .chip-b i{ background:var(--pink); }
-      .chip-c{ bottom:7%; left:-8%; animation-delay:2.1s; }
-      .chip-c i{ background:var(--amber); transform:rotate(45deg); }
-      .sparkle{ position:absolute; z-index:2; color:var(--amber); animation:twinkle 3.4s ease-in-out infinite; }
-      .sparkle.s1{ top:5%; right:14%; width:22px; }
-      .sparkle.s2{ top:56%; left:-2%; width:16px; color:var(--pink); animation-delay:1.1s; }
-      .sparkle.s3{ bottom:20%; right:-3%; width:18px; color:var(--violet); animation-delay:2s; }
-      @keyframes twinkle{ 0%,100%{ opacity:.25; transform:scale(.8) rotate(0deg);} 50%{ opacity:1; transform:scale(1.1) rotate(20deg);} }
-
-      /* Mascot internal animation */
+      .chip i{ width:7px; height:7px; border-radius:50%; flex:none; }
+      .chip-a{ top:8%; left:-9%; animation-delay:.6s; } .chip-a i{ background:var(--mint); }
+      .chip-b{ top:36%; right:-11%; animation-delay:1.4s; } .chip-b i{ background:var(--accent); }
+      .chip-c{ bottom:12%; left:-11%; animation-delay:2.1s; } .chip-c i{ background:#f59e0b; }
       .mascot .eyes{ transform-box:fill-box; transform-origin:center; animation:blink 5.2s infinite; }
       @keyframes blink{ 0%, 91%, 98%, 100%{ transform:scaleY(1);} 94%{ transform:scaleY(.06);} }
       .mascot .tail-l, .mascot .tail-r{ transform-box:fill-box; animation:sway 7s ease-in-out infinite; }
@@ -182,282 +268,295 @@
       .mascot .term-line{ animation:termblink 2.6s steps(1) infinite; }
       @keyframes termblink{ 0%,60%{ opacity:1;} 61%,100%{ opacity:.15;} }
 
-      /* ---------- Sections ---------- */
-      section{ padding:88px 0; }
-      .sec-head{ max-width:640px; margin-bottom:52px; }
-      .sec-tag{
-        font-family:"JetBrains Mono", monospace; font-size:.82rem; font-weight:600;
-        color:var(--violet); letter-spacing:.06em; margin:0 0 14px;
-        display:flex; align-items:center; gap:12px;
-      }
-      .sec-tag::after{ content:""; height:1px; width:56px; background:var(--line); }
-      h2{ font-family:"M PLUS Rounded 1c", sans-serif; font-weight:800; font-size:clamp(1.9rem, 4vw, 2.7rem); line-height:1.15; margin:0; }
-      .sec-head p{ color:var(--ink-2); font-size:1.05rem; margin:16px 0 0; }
+      /* ============ Sections ============ */
+      section{ padding:96px 0; }
+      .sec-head{ max-width:620px; margin-bottom:48px; }
+      .sec-head.center{ margin-left:auto; margin-right:auto; text-align:center; }
+      .sec-head h2{ font-size:clamp(1.8rem, 3.8vw, 2.5rem); font-weight:800; letter-spacing:-0.035em; line-height:1.12; margin:18px 0 0; text-wrap:balance; }
+      .sec-head p{ color:var(--muted-foreground); font-size:1.02rem; margin:14px 0 0; }
 
-      /* About */
-      .about-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:56px; align-items:start; }
-      .about-copy p{ color:var(--ink-2); font-size:1.08rem; margin:0 0 20px; max-width:36rem; }
-      .about-copy p strong{ color:var(--ink); }
-      .about-copy .jp{ font-family:"M PLUS Rounded 1c", sans-serif; font-weight:700; color:var(--ink); font-size:1.2rem; margin-top:28px; }
-      .about-copy .jp small{ display:block; font-family:"DM Sans", sans-serif; font-weight:500; font-size:.9rem; color:var(--ink-3); margin-top:4px; }
-      .focus{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:10px 28px; }
-      .focus-row{ display:flex; align-items:center; gap:16px; padding:19px 0; border-bottom:1px solid var(--line); }
-      .focus-row:last-child{ border-bottom:none; }
-      .focus-row .n{ font-family:"JetBrains Mono", monospace; font-size:.8rem; font-weight:600; color:var(--ink-3); width:28px; flex:none; }
-      .focus-row h3{ font-family:"M PLUS Rounded 1c", sans-serif; font-size:1.02rem; font-weight:700; margin:0; }
-      .focus-row p{ margin:2px 0 0; font-size:.92rem; color:var(--ink-2); }
-      .focus-row .tag{ margin-left:auto; flex:none; font-family:"JetBrains Mono", monospace; font-size:.72rem; font-weight:600; padding:5px 10px; border-radius:999px; }
-      .t-violet{ background:var(--violet-soft); color:var(--violet-deep); }
-      .t-mint{ background:var(--mint-soft); color:var(--mint); }
-      .t-pink{ background:var(--pink-soft); color:var(--pink); }
+      /* About + accordion */
+      .about-grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:start; }
+      .about-copy p{ color:var(--muted-foreground); font-size:1.05rem; margin:0 0 18px; max-width:34rem; }
+      .about-copy p strong{ color:var(--foreground); font-weight:600; }
+      .about-copy .jp{ font-weight:700; color:var(--foreground); font-size:1.12rem; margin-top:26px; letter-spacing:0; }
+      .about-copy .jp small{ display:block; font-weight:400; font-size:.9rem; color:var(--muted-foreground); margin-top:3px; }
+      .about-badges{ display:flex; flex-wrap:wrap; gap:8px; margin-top:26px; }
 
-      /* Projects */
-      .projects{ border-top:1px solid var(--line); }
-      .project{
-        display:grid; grid-template-columns:64px 1fr auto; gap:24px; align-items:center;
-        padding:34px 20px; border-bottom:1px solid var(--line); border-radius:20px;
-        text-decoration:none; transition:background .35s ease;
+      .accordion{ border:1px solid var(--border); border-radius:var(--radius); background:var(--card); box-shadow:var(--shadow-xs); overflow:hidden; }
+      .acc-item + .acc-item{ border-top:1px solid var(--border); }
+      .acc-btn{
+        width:100%; display:flex; align-items:center; gap:14px; text-align:left;
+        background:none; border:0; padding:18px 20px; cursor:pointer; min-height:56px;
+        transition:background .2s ease;
       }
-      .project:hover{ background:var(--surface); }
-      .project .num{ font-family:"M PLUS Rounded 1c", sans-serif; font-weight:800; font-size:1.5rem; color:var(--line); transition:color .35s ease; }
-      .project:hover .num{ color:var(--violet); }
-      .project h3{ font-family:"M PLUS Rounded 1c", sans-serif; font-weight:700; font-size:1.35rem; margin:0 0 6px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-      .project h3 .pkg{ font-family:"JetBrains Mono", monospace; font-size:.78rem; font-weight:600; background:var(--bg-soft); color:var(--ink-2); padding:4px 10px; border-radius:6px; }
-      .project p{ margin:0; color:var(--ink-2); max-width:38rem; }
-      .project .tags{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
-      .project .tags span{ font-family:"JetBrains Mono", monospace; font-size:.74rem; font-weight:500; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:4px 11px; }
-      .project .arrow{
-        width:52px; height:52px; flex:none; border-radius:50%; border:1px solid var(--line);
-        display:flex; align-items:center; justify-content:center; color:var(--ink-2);
-        transition:background .35s ease, color .35s ease, border-color .35s ease, transform .35s cubic-bezier(.22,1,.36,1);
-      }
-      .project .arrow svg{ width:20px; height:20px; }
-      .project:hover .arrow{ background:var(--violet); border-color:var(--violet); color:#fff; transform:translate(3px,-3px); }
+      .acc-btn:hover{ background:var(--muted); }
+      .acc-btn .n{ font-family:"JetBrains Mono", monospace; font-size:.74rem; font-weight:500; color:var(--faint); width:26px; flex:none; }
+      .acc-btn h3{ font-size:.98rem; font-weight:600; letter-spacing:-0.015em; margin:0; flex:1; }
+      .acc-btn .badge{ flex:none; }
+      .acc-btn .chev{ width:16px; height:16px; flex:none; color:var(--muted-foreground); transition:transform .45s var(--ease); }
+      .acc-item.open .acc-btn .chev{ transform:rotate(180deg); }
+      .acc-panel{ max-height:0; overflow:hidden; transition:max-height .55s var(--ease); }
+      .acc-panel p{ margin:0; padding:0 20px 20px 60px; font-size:.93rem; color:var(--muted-foreground); max-width:30rem; }
 
-      /* Connect */
+      /* ============ Projects: tabs + cards ============ */
+      .tabs-bar{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:28px; }
+      .tabs{
+        display:inline-flex; align-items:center; gap:2px;
+        background:var(--muted); border-radius:10px; padding:3px;
+      }
+      .tab{
+        border:0; background:transparent; cursor:pointer;
+        font-size:.875rem; font-weight:500; color:var(--muted-foreground);
+        padding:7px 16px; border-radius:8px; min-height:36px;
+        transition:color .25s ease, background .25s ease, box-shadow .25s ease;
+      }
+      .tab:hover{ color:var(--foreground); }
+      .tab[aria-selected="true"]{ background:var(--card); color:var(--foreground); box-shadow:var(--shadow-xs); }
+      .tabs-note{ font-family:"JetBrains Mono", monospace; font-size:.76rem; color:var(--faint); }
+
+      .cards{ display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; }
+      .card{
+        display:flex; flex-direction:column;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+        box-shadow:var(--shadow-xs); text-decoration:none; overflow:hidden;
+        transition:transform .45s var(--ease), box-shadow .45s var(--ease), border-color .3s ease, opacity .45s var(--ease);
+      }
+      .card:hover{ transform:translateY(-4px); box-shadow:var(--shadow-sm); border-color:var(--border-strong); }
+      .card.hide{ display:none; }
+      .card.pop{ animation:cardIn .55s var(--ease) both; animation-delay:var(--d, 0s); }
+      @keyframes cardIn{ from{ opacity:0; transform:translateY(14px) scale(.985);} to{ opacity:1; transform:none;} }
+      .card-head{ padding:22px 22px 0; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+      .card-icon{
+        width:40px; height:40px; border-radius:10px; flex:none;
+        background:var(--muted); border:1px solid var(--border);
+        display:flex; align-items:center; justify-content:center; color:var(--foreground);
+      }
+      .card-icon svg{ width:19px; height:19px; }
+      .card-icon.accent{ background:var(--accent-soft); border-color:transparent; color:var(--accent-deep); }
+      .card-body{ padding:16px 22px 0; flex:1; }
+      .card-body h3{ font-size:1.06rem; font-weight:700; letter-spacing:-0.02em; margin:0; overflow-wrap:anywhere; }
+      .card-body h3 .pkg{ display:block; font-family:"JetBrains Mono", monospace; font-size:.72rem; font-weight:500; color:var(--accent-deep); margin-top:5px; letter-spacing:0; }
+      .card-body p{ margin:10px 0 0; font-size:.92rem; color:var(--muted-foreground); line-height:1.6; }
+      .card-tags{ display:flex; flex-wrap:wrap; gap:6px; padding:18px 22px 0; }
+      .card-foot{
+        display:flex; align-items:center; gap:8px; margin-top:22px;
+        padding:15px 22px; border-top:1px solid var(--border);
+        font-size:.875rem; font-weight:500; color:var(--foreground);
+      }
+      .card-foot svg{ width:15px; height:15px; margin-left:auto; color:var(--muted-foreground); transition:transform .35s var(--ease), color .3s ease; }
+      .card:hover .card-foot svg{ transform:translate(2px,-2px); color:var(--accent); }
+      .card-foot .host{ color:var(--muted-foreground); font-weight:400; font-family:"JetBrains Mono", monospace; font-size:.76rem; }
+
+      /* ============ Connect ============ */
       .connect-card{
-        background:var(--ink); color:var(--bg); border-radius:36px;
-        padding:64px 48px; text-align:center; position:relative; overflow:hidden;
+        border:1px solid var(--border); border-radius:16px; background:var(--card);
+        box-shadow:var(--shadow-sm); padding:64px 32px; text-align:center; position:relative; overflow:hidden;
       }
       .connect-card::before{
-        content:""; position:absolute; width:420px; height:420px; border-radius:50%;
-        background:radial-gradient(circle, color-mix(in srgb, var(--violet) 55%, transparent), transparent 65%);
-        top:-220px; right:-120px; pointer-events:none;
+        content:""; position:absolute; inset:0; pointer-events:none;
+        background:radial-gradient(480px 240px at 50% -80px, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
       }
-      .connect-card::after{
-        content:""; position:absolute; width:340px; height:340px; border-radius:50%;
-        background:radial-gradient(circle, color-mix(in srgb, var(--pink) 40%, transparent), transparent 65%);
-        bottom:-200px; left:-80px; pointer-events:none;
-      }
-      .connect-card h2{ position:relative; z-index:1; }
-      .connect-card p{ position:relative; z-index:1; color:color-mix(in srgb, var(--bg) 72%, transparent); max-width:30rem; margin:16px auto 0; }
-      .connect-actions{ position:relative; z-index:1; display:flex; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:36px; }
-      .connect-actions .btn-light{ background:var(--bg); color:var(--ink); }
-      .connect-actions .btn-light:hover{ transform:translateY(-2px); }
-      .connect-actions .btn-outline{ border:1.5px solid color-mix(in srgb, var(--bg) 40%, transparent); color:var(--bg); background:transparent; }
-      .connect-actions .btn-outline:hover{ border-color:var(--bg); transform:translateY(-2px); }
+      .connect-card > *{ position:relative; }
+      .connect-card h2{ font-size:clamp(1.8rem, 3.8vw, 2.5rem); font-weight:800; letter-spacing:-0.035em; line-height:1.12; margin:18px 0 0; text-wrap:balance; }
+      .connect-card p{ color:var(--muted-foreground); max-width:28rem; margin:14px auto 0; }
+      .connect-actions{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:32px; }
+      .connect-card .badge{ margin:0 auto; }
 
-      footer{ padding:40px 0 48px; }
-      .foot{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; color:var(--ink-3); font-size:.9rem; }
-      .foot .mono{ font-family:"JetBrains Mono", monospace; font-size:.8rem; }
-      .foot a{ text-decoration:none; font-weight:600; color:var(--ink-2); padding:8px 4px; min-height:36px; display:inline-flex; align-items:center; }
-      .foot a:hover{ color:var(--violet-deep); }
+      footer{ border-top:1px solid var(--border); padding:28px 0 36px; background:var(--background-soft); }
+      .foot{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; color:var(--muted-foreground); font-size:.85rem; }
+      .foot .mono{ font-size:.76rem; color:var(--faint); }
+      .foot nav{ display:flex; gap:4px; }
+      .foot a{ text-decoration:none; font-weight:500; padding:8px 10px; border-radius:7px; min-height:36px; display:inline-flex; align-items:center; transition:color .2s ease, background .2s ease; }
+      .foot a:hover{ color:var(--foreground); background:var(--muted); }
 
-      /* Gentle entrance motion — content is visible by default;
-         the animation only enhances, driven purely by load/scroll position. */
-      @keyframes riseIn{ from{ opacity:0; transform:translateY(26px);} to{ opacity:1; transform:none;} }
-      .hero .reveal{ animation:riseIn .95s cubic-bezier(.22,1,.36,1) both; }
-      .hero .reveal.d1{ animation-delay:.08s; } .hero .reveal.d2{ animation-delay:.16s; } .hero .reveal.d3{ animation-delay:.24s; }
-      /* Below-fold sections stay fully visible at all times — motion lives in
-         the hero entrance, the mascot, and micro-transitions, not in hiding content. */
-
-      @media (max-width:900px){
-        .hero{ padding:44px 0 72px; }
-        .hero-grid{ grid-template-columns:1fr; gap:64px; }
-        .stage{ order:2; }
+      /* ============ Responsive ============ */
+      @media (max-width:960px){
+        .window-body{ grid-template-columns:1fr; }
+        .pane-mascot{ border-right:0; border-bottom:1px solid var(--border); }
+        .cards{ grid-template-columns:1fr; }
         .about-grid{ grid-template-columns:1fr; gap:40px; }
+      }
+      @media (max-width:640px){
+        .hero{ padding:56px 0 0; }
         section{ padding:64px 0; }
-        .project{ grid-template-columns:1fr auto; gap:8px 18px; padding:28px 8px; }
-        .project .num{ display:none; }
-        .connect-card{ padding:52px 26px; }
+        .nav-links{ display:none; }
+        .gh-chip span{ display:none; }
+        .pane-facts{ grid-template-columns:1fr; }
+        .fact + .fact{ border-left:0; border-top:1px solid var(--border); }
         .chip-a{ left:0; } .chip-b{ right:0; } .chip-c{ left:0; }
-        .nav-links a:not(.nav-cta){ display:none; }
+        .acc-panel p{ padding-left:20px; }
+        .connect-card{ padding:48px 22px; }
+        .showcase{ margin-top:44px; }
       }
       @media (prefers-reduced-motion: reduce){
         html{ scroll-behavior:auto; }
         *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
-        .reveal{ opacity:1; transform:none; }
+        .js .reveal{ opacity:1; transform:none; filter:none; }
       }
     </style>
   </head>
   <body>
     <header>
       <div class="wrap nav">
-        <a class="logo" href="#top"><span class="dot" aria-hidden="true"></span>Damn<em>Sit</em></a>
+        <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true">&gt;_</span>Damn<em>Sit</em></a>
         <nav class="nav-links" aria-label="Main">
           <a href="#about">About</a>
-          <a href="#work">Work</a>
-          <a class="nav-cta" href="#connect">Connect</a>
+          <a href="#work">Projects</a>
+          <a href="#connect">Connect</a>
         </nav>
+        <div class="nav-right">
+          <a class="gh-chip" href="https://github.com/DamnSit" target="_blank" rel="noopener" aria-label="DamnSit on GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            <span>DamnSit</span>
+          </a>
+          <a class="btn btn-primary btn-sm" href="#connect">Connect</a>
+        </div>
       </div>
     </header>
 
     <main id="top">
       <!-- HERO -->
       <div class="hero">
-        <div class="wrap hero-grid">
-          <div>
-            <span class="status reveal in"><span class="pulse" aria-hidden="true"></span>Building in the open — Android &amp; Termux</span>
-            <h1 class="reveal in d1">Hi, I&rsquo;m DamnSit.<br /><span class="grad">Code with AI.</span></h1>
-            <p class="hero-sub reveal in d2">$ whoami — developer, tinkerer, open source</p>
-            <p class="hero-lead reveal in d2">I turn a phone into a real development machine. My work lives at the intersection of <strong>Android, Termux, AI tooling and automation</strong> — bringing tools like Claude Code to places they were never supposed to run.</p>
-            <div class="hero-actions reveal in d3">
-              <a class="btn btn-primary" href="https://github.com/DamnSit" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-                GitHub
-              </a>
-              <a class="btn btn-ghost" href="https://t.me/XurXuo" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.8 19.3c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.93 8.97-8.1c.39-.35-.08-.54-.6-.2L6.6 13.62 1.83 12.13c-1.04-.32-1.06-1.04.22-1.54l18.63-7.18c.86-.32 1.61.2 1.22 1.19Z"/></svg>
-                Telegram
-              </a>
-            </div>
-            <div class="hero-meta reveal in d3" aria-label="Focus areas">
-              <span>~/android</span><span>~/termux</span><span>~/ai-tooling</span><span>~/automation</span>
-            </div>
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="wrap" style="position:relative">
+          <span class="badge"><span class="dot" aria-hidden="true"></span>Building in the open — Android &amp; Termux</span>
+          <h1 class="hero-in" style="--d:.08s">Code with <span class="accent-word">AI</span>,<br />from a <span class="muted-word">phone</span> in your pocket.</h1>
+          <p class="hero-lead hero-in" style="--d:.18s">I&rsquo;m <strong>DamnSit</strong> — a developer turning Android into a real development machine with <strong>Termux, AI tooling and automation</strong>, bringing tools like Claude Code to places they were never supposed to run.</p>
+          <div class="hero-actions hero-in" style="--d:.28s">
+            <a class="btn btn-primary btn-lg" href="https://github.com/DamnSit" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              View GitHub
+            </a>
+            <a class="btn btn-outline btn-lg" href="#work">Browse projects
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            </a>
+          </div>
+          <div class="hero-meta hero-in" style="--d:.38s" aria-label="Focus areas">
+            <span>~/android</span><span>~/termux</span><span>~/ai-tooling</span><span>~/automation</span><span>~/open-source</span>
           </div>
 
-          <!-- MASCOT -->
-          <div class="stage reveal in d2" aria-label="Xuo, the original DamnSit mascot">
-            <div class="stage-arch">
-              <svg class="sparkle s1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c.9 6.8 4.2 10.1 11 11-6.8.9-10.1 4.2-11 11-.9-6.8-4.2-10.1-11-11C7.8 11.1 11.1 7.8 12 1Z"/></svg>
-              <svg class="sparkle s2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c.9 6.8 4.2 10.1 11 11-6.8.9-10.1 4.2-11 11-.9-6.8-4.2-10.1-11-11C7.8 11.1 11.1 7.8 12 1Z"/></svg>
-              <svg class="sparkle s3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c.9 6.8 4.2 10.1 11 11-6.8.9-10.1 4.2-11 11-.9-6.8-4.2-10.1-11-11C7.8 11.1 11.1 7.8 12 1Z"/></svg>
-
-              <span class="chip chip-a"><i></i>termux ~ $</span>
-              <span class="chip chip-b"><i></i>claude-code ✓</span>
-              <span class="chip chip-c"><i></i>open source</span>
-
-              <!-- XUO — original mascot, drawn in SVG -->
-              <svg class="mascot" viewBox="0 0 400 470" role="img" aria-label="Xuo, an original anime-style mascot with lavender hair, wearing a hoodie and holding a phone running a terminal">
-                <defs>
-                  <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#c9bfff"/>
-                    <stop offset=".55" stop-color="#a794f5"/>
-                    <stop offset="1" stop-color="#7fd8cf"/>
-                  </linearGradient>
-                  <linearGradient id="hairDark" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#a794f5"/>
-                    <stop offset="1" stop-color="#5fbdb2"/>
-                  </linearGradient>
-                  <linearGradient id="hoodie" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#2b2e4a"/>
-                    <stop offset="1" stop-color="#1d1f36"/>
-                  </linearGradient>
-                  <radialGradient id="iris" cx=".5" cy=".35" r=".8">
-                    <stop offset="0" stop-color="#b7a6ff"/>
-                    <stop offset=".6" stop-color="#7a5cff"/>
-                    <stop offset="1" stop-color="#4b32c3"/>
-                  </radialGradient>
-                </defs>
-
-                <!-- twin tails (back hair) -->
-                <path class="tail-l" fill="url(#hairDark)" d="M118 128c-34 22-46 74-38 128 5 34 2 62-8 84 16 8 34 4 44-8 14-17 12-46 10-76-2-40 2-84 14-110Z"/>
-                <path class="tail-r" fill="url(#hairDark)" d="M282 128c34 22 46 74 38 128-5 34-2 62 8 84-16 8-34 4-44-8-14-17-12-46-10-76 2-40-2-84-14-110Z"/>
-                <!-- hair ties -->
-                <circle cx="122" cy="140" r="11" fill="#ff7a93"/>
-                <circle cx="278" cy="140" r="11" fill="#ff7a93"/>
-
-                <!-- back hair mass -->
-                <path fill="url(#hair)" d="M200 44c-62 0-104 44-104 108 0 40 8 74 20 100l168 0c12-26 20-60 20-100 0-64-42-108-104-108Z"/>
-
-                <!-- hoodie body -->
-                <path fill="url(#hoodie)" d="M200 268c-58 0-96 30-102 84l-6 62c-1 14 9 24 23 24h170c14 0 24-10 23-24l-6-62c-6-54-44-84-102-84Z"/>
-                <!-- hood behind neck -->
-                <path fill="#23263f" d="M146 276c14 16 32 24 54 24s40-8 54-24c-6-20-28-32-54-32s-48 12-54 32Z"/>
-                <!-- collar + zip -->
-                <path fill="#f4f2ff" d="M172 272h56l-8 34h-40Z"/>
-                <rect x="197" y="300" width="6" height="96" rx="3" fill="#3a3e63"/>
-                <!-- drawstrings -->
-                <path d="M182 306c-2 14 0 24 4 34" stroke="#8f96c9" stroke-width="5" stroke-linecap="round" fill="none"/>
-                <path d="M218 306c2 14 0 24-4 34" stroke="#8f96c9" stroke-width="5" stroke-linecap="round" fill="none"/>
-                <circle cx="187" cy="344" r="4.5" fill="#c9cdf5"/>
-                <circle cx="213" cy="344" r="4.5" fill="#c9cdf5"/>
-                <!-- hoodie code print -->
-                <text x="200" y="428" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="21" font-weight="600" fill="#7ee8dc">&gt;_</text>
-                <!-- pocket -->
-                <path d="M158 396h84l-10 34h-64Z" fill="#262945"/>
-
-                <!-- neck -->
-                <path fill="#ffd9c2" d="M182 236h36v34c0 10-8 16-18 16s-18-6-18-16Z"/>
-                <path fill="#f4b894" d="M182 236h36v12c-11 6-25 6-36 0Z" opacity=".55"/>
-
-                <!-- face -->
-                <path fill="#ffe7d6" d="M200 84c-46 0-74 32-74 80 0 52 34 96 74 96s74-44 74-96c0-48-28-80-74-80Z"/>
-
-                <!-- ears -->
-                <circle cx="126" cy="182" r="13" fill="#ffe7d6"/>
-                <circle cx="274" cy="182" r="13" fill="#ffe7d6"/>
-
-                <!-- bangs -->
-                <path fill="url(#hair)" d="M124 168c-4-56 28-100 76-100s80 44 76 100c-10-4-16-16-18-30-8 12-18 20-30 24 2-10 0-20-4-28-8 14-20 24-36 28 4-8 4-18 0-26-10 12-24 20-40 22 4-8 4-16 2-24-8 12-16 24-26 34Z"/>
-                <!-- side locks -->
-                <path fill="url(#hair)" d="M126 160c-8 30-6 66 6 92 8-4 12-14 12-26l-4-58c-2-10-8-14-14-8Z"/>
-                <path fill="url(#hair)" d="M274 160c8 30 6 66-6 92-8-4-12-14-12-26l4-58c2-10 8-14 14-8Z"/>
-                <!-- ahoge -->
-                <path class="ahoge" d="M200 66c-2-22 12-36 30-34" stroke="#a794f5" stroke-width="7" stroke-linecap="round" fill="none"/>
-
-                <!-- star hairclip -->
-                <path fill="#ffb02e" stroke="#e08e00" stroke-width="2" stroke-linejoin="round" d="M256 108l5.2 10.6 11.7 1.7-8.5 8.2 2 11.6-10.4-5.5-10.4 5.5 2-11.6-8.5-8.2 11.7-1.7Z"/>
-
-                <!-- brows -->
-                <path d="M146 168c8-6 20-7 28-2" stroke="#8a6d4f" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-                <path d="M226 166c8-5 20-4 28 2" stroke="#8a6d4f" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-
-                <!-- eyes -->
-                <g class="eyes">
-                  <g>
-                    <ellipse cx="161" cy="196" rx="14" ry="19" fill="#fff"/>
-                    <ellipse cx="161" cy="198" rx="11.5" ry="16.5" fill="url(#iris)"/>
-                    <circle cx="161" cy="205" r="5.5" fill="#2c1a6e"/>
-                    <circle cx="156.5" cy="190" r="4.6" fill="#fff"/>
-                    <circle cx="166" cy="203" r="2.4" fill="#fff" opacity=".85"/>
-                    <path d="M146 184c4-8 10-12 16-12" stroke="#3a2b20" stroke-width="5" stroke-linecap="round" fill="none"/>
-                  </g>
-                  <g>
-                    <ellipse cx="239" cy="196" rx="14" ry="19" fill="#fff"/>
-                    <ellipse cx="239" cy="198" rx="11.5" ry="16.5" fill="url(#iris)"/>
-                    <circle cx="239" cy="205" r="5.5" fill="#2c1a6e"/>
-                    <circle cx="234.5" cy="190" r="4.6" fill="#fff"/>
-                    <circle cx="244" cy="203" r="2.4" fill="#fff" opacity=".85"/>
-                    <path d="M224 172c6 0 12 4 16 12" stroke="#3a2b20" stroke-width="5" stroke-linecap="round" fill="none"/>
-                  </g>
-                </g>
-
-                <!-- blush -->
-                <ellipse cx="138" cy="222" rx="13" ry="7" fill="#ff9fb2" opacity=".65"/>
-                <ellipse cx="262" cy="222" rx="13" ry="7" fill="#ff9fb2" opacity=".65"/>
-                <!-- nose + mouth -->
-                <path d="M200 214c-2 4-2 6 1 8" stroke="#e8a37c" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-                <path d="M186 234c8 8 20 8 28 0-2 10-7 15-14 15s-12-5-14-15Z" fill="#c4504f"/>
-                <path d="M192 247c5 3 11 3 16 0-2 4-5 6-8 6s-6-2-8-6Z" fill="#ff9d9d"/>
-                <path d="M214 232l5 2-4 5z" fill="#fff"/>
-
-                <!-- arms + phone -->
-                <path fill="#23263f" d="M104 340c-12 26-10 52 2 70l34-8c-8-16-9-34-4-52Z"/>
-                <path fill="#23263f" d="M296 340c12 26 10 52-2 70l-34-8c8-16 9-34 4-52Z"/>
-                <g transform="rotate(-4 200 392)">
-                  <rect x="164" y="346" width="72" height="96" rx="12" fill="#0e0f1d"/>
-                  <rect x="170" y="358" width="60" height="72" rx="6" fill="#131828"/>
-                  <rect x="177" y="366" width="30" height="6" rx="3" fill="#7ee8dc"/>
-                  <rect x="177" y="378" width="42" height="6" rx="3" fill="#a794f5"/>
-                  <rect x="177" y="390" width="24" height="6" rx="3" fill="#ff8fa5"/>
-                  <rect class="term-line" x="177" y="402" width="12" height="6" rx="3" fill="#7ee8dc"/>
-                  <circle cx="200" cy="436" r="2.6" fill="#3a3e63"/>
-                </g>
-                <!-- hands over phone -->
-                <path fill="#ffe7d6" d="M150 402c-6 10-2 20 8 22 12 2 20-6 20-16 0-8-6-13-14-13-6 0-11 2-14 7Z"/>
-                <path fill="#ffe7d6" d="M250 402c6 10 2 20-8 22-12 2-20-6-20-16 0-8 6-13 14-13 6 0 11 2 14 7Z"/>
-              </svg>
+          <!-- SHOWCASE WINDOW -->
+          <div class="showcase hero-in" style="--d:.5s">
+            <div class="window">
+              <div class="window-bar" aria-hidden="true">
+                <span class="window-dots"><i></i><i></i><i></i></span>
+                <span class="window-url">damnsit — portfolio</span>
+                <span style="width:52px"></span>
+              </div>
+              <div class="window-body">
+                <div class="pane-mascot">
+                  <div class="mascot-wrap" role="img" aria-label="Xuo, the original DamnSit mascot — an anime-style character with lavender-to-teal twin-tail hair, wearing a >_ hoodie and holding a phone running a terminal">
+                    <span class="chip chip-a"><i></i>termux ~ $</span>
+                    <span class="chip chip-b"><i></i>claude-code ✓</span>
+                    <span class="chip chip-c"><i></i>open source</span>
+                    <!-- XUO — original mascot, drawn in SVG -->
+                    <svg class="mascot" viewBox="0 0 400 470" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stop-color="#c9bfff"/>
+                          <stop offset=".55" stop-color="#a794f5"/>
+                          <stop offset="1" stop-color="#7fd8cf"/>
+                        </linearGradient>
+                        <linearGradient id="hairDark" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stop-color="#a794f5"/>
+                          <stop offset="1" stop-color="#5fbdb2"/>
+                        </linearGradient>
+                        <linearGradient id="hoodie" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stop-color="#2b2e4a"/>
+                          <stop offset="1" stop-color="#1d1f36"/>
+                        </linearGradient>
+                        <radialGradient id="iris" cx=".5" cy=".35" r=".8">
+                          <stop offset="0" stop-color="#b7a6ff"/>
+                          <stop offset=".6" stop-color="#7a5cff"/>
+                          <stop offset="1" stop-color="#4b32c3"/>
+                        </radialGradient>
+                      </defs>
+                      <path class="tail-l" fill="url(#hairDark)" d="M118 128c-34 22-46 74-38 128 5 34 2 62-8 84 16 8 34 4 44-8 14-17 12-46 10-76-2-40 2-84 14-110Z"/>
+                      <path class="tail-r" fill="url(#hairDark)" d="M282 128c34 22 46 74 38 128-5 34-2 62 8 84-16 8-34 4-44-8-14-17-12-46-10-76 2-40-2-84-14-110Z"/>
+                      <circle cx="122" cy="140" r="11" fill="#ff7a93"/>
+                      <circle cx="278" cy="140" r="11" fill="#ff7a93"/>
+                      <path fill="url(#hair)" d="M200 44c-62 0-104 44-104 108 0 40 8 74 20 100l168 0c12-26 20-60 20-100 0-64-42-108-104-108Z"/>
+                      <path fill="url(#hoodie)" d="M200 268c-58 0-96 30-102 84l-6 62c-1 14 9 24 23 24h170c14 0 24-10 23-24l-6-62c-6-54-44-84-102-84Z"/>
+                      <path fill="#23263f" d="M146 276c14 16 32 24 54 24s40-8 54-24c-6-20-28-32-54-32s-48 12-54 32Z"/>
+                      <path fill="#f4f2ff" d="M172 272h56l-8 34h-40Z"/>
+                      <rect x="197" y="300" width="6" height="96" rx="3" fill="#3a3e63"/>
+                      <path d="M182 306c-2 14 0 24 4 34" stroke="#8f96c9" stroke-width="5" stroke-linecap="round" fill="none"/>
+                      <path d="M218 306c2 14 0 24-4 34" stroke="#8f96c9" stroke-width="5" stroke-linecap="round" fill="none"/>
+                      <circle cx="187" cy="344" r="4.5" fill="#c9cdf5"/>
+                      <circle cx="213" cy="344" r="4.5" fill="#c9cdf5"/>
+                      <text x="200" y="428" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="21" font-weight="600" fill="#7ee8dc">&gt;_</text>
+                      <path d="M158 396h84l-10 34h-64Z" fill="#262945"/>
+                      <path fill="#ffd9c2" d="M182 236h36v34c0 10-8 16-18 16s-18-6-18-16Z"/>
+                      <path fill="#f4b894" d="M182 236h36v12c-11 6-25 6-36 0Z" opacity=".55"/>
+                      <path fill="#ffe7d6" d="M200 84c-46 0-74 32-74 80 0 52 34 96 74 96s74-44 74-96c0-48-28-80-74-80Z"/>
+                      <circle cx="126" cy="182" r="13" fill="#ffe7d6"/>
+                      <circle cx="274" cy="182" r="13" fill="#ffe7d6"/>
+                      <path fill="url(#hair)" d="M124 168c-4-56 28-100 76-100s80 44 76 100c-10-4-16-16-18-30-8 12-18 20-30 24 2-10 0-20-4-28-8 14-20 24-36 28 4-8 4-18 0-26-10 12-24 20-40 22 4-8 4-16 2-24-8 12-16 24-26 34Z"/>
+                      <path fill="url(#hair)" d="M126 160c-8 30-6 66 6 92 8-4 12-14 12-26l-4-58c-2-10-8-14-14-8Z"/>
+                      <path fill="url(#hair)" d="M274 160c8 30 6 66-6 92-8-4-12-14-12-26l4-58c2-10 8-14 14-8Z"/>
+                      <path class="ahoge" d="M200 66c-2-22 12-36 30-34" stroke="#a794f5" stroke-width="7" stroke-linecap="round" fill="none"/>
+                      <path fill="#ffb02e" stroke="#e08e00" stroke-width="2" stroke-linejoin="round" d="M256 108l5.2 10.6 11.7 1.7-8.5 8.2 2 11.6-10.4-5.5-10.4 5.5 2-11.6-8.5-8.2 11.7-1.7Z"/>
+                      <path d="M146 168c8-6 20-7 28-2" stroke="#8a6d4f" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                      <path d="M226 166c8-5 20-4 28 2" stroke="#8a6d4f" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                      <g class="eyes">
+                        <g>
+                          <ellipse cx="161" cy="196" rx="14" ry="19" fill="#fff"/>
+                          <ellipse cx="161" cy="198" rx="11.5" ry="16.5" fill="url(#iris)"/>
+                          <circle cx="161" cy="205" r="5.5" fill="#2c1a6e"/>
+                          <circle cx="156.5" cy="190" r="4.6" fill="#fff"/>
+                          <circle cx="166" cy="203" r="2.4" fill="#fff" opacity=".85"/>
+                          <path d="M146 184c4-8 10-12 16-12" stroke="#3a2b20" stroke-width="5" stroke-linecap="round" fill="none"/>
+                        </g>
+                        <g>
+                          <ellipse cx="239" cy="196" rx="14" ry="19" fill="#fff"/>
+                          <ellipse cx="239" cy="198" rx="11.5" ry="16.5" fill="url(#iris)"/>
+                          <circle cx="239" cy="205" r="5.5" fill="#2c1a6e"/>
+                          <circle cx="234.5" cy="190" r="4.6" fill="#fff"/>
+                          <circle cx="244" cy="203" r="2.4" fill="#fff" opacity=".85"/>
+                          <path d="M224 172c6 0 12 4 16 12" stroke="#3a2b20" stroke-width="5" stroke-linecap="round" fill="none"/>
+                        </g>
+                      </g>
+                      <ellipse cx="138" cy="222" rx="13" ry="7" fill="#ff9fb2" opacity=".65"/>
+                      <ellipse cx="262" cy="222" rx="13" ry="7" fill="#ff9fb2" opacity=".65"/>
+                      <path d="M200 214c-2 4-2 6 1 8" stroke="#e8a37c" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                      <path d="M186 234c8 8 20 8 28 0-2 10-7 15-14 15s-12-5-14-15Z" fill="#c4504f"/>
+                      <path d="M192 247c5 3 11 3 16 0-2 4-5 6-8 6s-6-2-8-6Z" fill="#ff9d9d"/>
+                      <path d="M214 232l5 2-4 5z" fill="#fff"/>
+                      <path fill="#23263f" d="M104 340c-12 26-10 52 2 70l34-8c-8-16-9-34-4-52Z"/>
+                      <path fill="#23263f" d="M296 340c12 26 10 52-2 70l-34-8c8-16 9-34 4-52Z"/>
+                      <g transform="rotate(-4 200 392)">
+                        <rect x="164" y="346" width="72" height="96" rx="12" fill="#0e0f1d"/>
+                        <rect x="170" y="358" width="60" height="72" rx="6" fill="#131828"/>
+                        <rect x="177" y="366" width="30" height="6" rx="3" fill="#7ee8dc"/>
+                        <rect x="177" y="378" width="42" height="6" rx="3" fill="#a794f5"/>
+                        <rect x="177" y="390" width="24" height="6" rx="3" fill="#ff8fa5"/>
+                        <rect class="term-line" x="177" y="402" width="12" height="6" rx="3" fill="#7ee8dc"/>
+                        <circle cx="200" cy="436" r="2.6" fill="#3a3e63"/>
+                      </g>
+                      <path fill="#ffe7d6" d="M150 402c-6 10-2 20 8 22 12 2 20-6 20-16 0-8-6-13-14-13-6 0-11 2-14 7Z"/>
+                      <path fill="#ffe7d6" d="M250 402c6 10 2 20-8 22-12 2-20-6-20-16 0-8 6-13 14-13 6 0 11 2 14 7Z"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="pane-side">
+                  <div class="term" aria-label="Terminal preview">
+                    <div class="term-head"><span>termux — zsh</span><span class="live"><i></i>running</span></div>
+                    <div class="term-body" aria-hidden="true">
+                      <div><span class="p">~</span> <span class="c">$ whoami</span></div>
+                      <div class="o">damnsit — developer, tinkerer, open source</div>
+                      <div><span class="p">~</span> <span class="c">$ claude</span></div>
+                      <div class="o">Claude Code, running natively on Android <span class="g">✓</span></div>
+                      <div><span class="p">~</span> <span class="cursor"></span></div>
+                    </div>
+                  </div>
+                  <div class="pane-facts">
+                    <div class="fact"><b>Android-first</b><span>A complete workstation, no laptop required.</span></div>
+                    <div class="fact"><b>Open source</b><span>Every project public and free to use.</span></div>
+                    <div class="fact"><b>On npm</b><span>Published as @xurxuo/claude-code-termux.</span></div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -467,95 +566,144 @@
       <section id="about">
         <div class="wrap">
           <div class="sec-head reveal">
-            <p class="sec-tag">01 — about</p>
-            <h2>A full dev environment,<br />in your pocket.</h2>
+            <span class="badge badge-secondary">About</span>
+            <h2>A full dev environment, in your pocket.</h2>
           </div>
           <div class="about-grid">
             <div class="about-copy reveal">
               <p>Most people wait for a laptop. I build on <strong>Android</strong> — with <strong>Termux</strong> as the terminal and AI assistants as pair programmers, a phone becomes a complete workstation for writing, testing and shipping code.</p>
               <p>My projects focus on removing friction: installing modern AI coding tools on Termux, automating the boring setup, and sharing everything as <strong>open source</strong> so anyone with a phone can start building.</p>
               <p class="jp">ポケットの中の開発環境。<small>&ldquo;A development environment, right in your pocket.&rdquo;</small></p>
+              <div class="about-badges">
+                <span class="badge badge-outline">Android</span>
+                <span class="badge badge-outline">Termux</span>
+                <span class="badge badge-outline">Claude Code</span>
+                <span class="badge badge-outline">Automation</span>
+                <span class="badge badge-accent">Open Source</span>
+              </div>
             </div>
-            <div class="focus reveal d1" role="list" aria-label="Focus areas">
-              <div class="focus-row" role="listitem">
-                <span class="n">/01</span>
-                <div><h3>Android &amp; Termux</h3><p>Serious development on mobile hardware.</p></div>
-                <span class="tag t-violet">core</span>
+
+            <div class="accordion reveal" style="--d:.12s" id="focusAccordion">
+              <div class="acc-item open">
+                <button class="acc-btn" aria-expanded="true">
+                  <span class="n">/01</span><h3>Android &amp; Termux</h3>
+                  <span class="badge badge-accent">core</span>
+                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="acc-panel"><p>Serious development on mobile hardware — Termux as a real Linux terminal, with a full toolchain running natively on the phone.</p></div>
               </div>
-              <div class="focus-row" role="listitem">
-                <span class="n">/02</span>
-                <div><h3>AI Tooling</h3><p>Claude Code and AI assistants, anywhere.</p></div>
-                <span class="tag t-mint">focus</span>
+              <div class="acc-item">
+                <button class="acc-btn" aria-expanded="false">
+                  <span class="n">/02</span><h3>AI Tooling</h3>
+                  <span class="badge badge-secondary">focus</span>
+                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="acc-panel"><p>Claude Code and AI assistants, anywhere — set up and tuned to run where they were never supposed to run: inside Termux on Android.</p></div>
               </div>
-              <div class="focus-row" role="listitem">
-                <span class="n">/03</span>
-                <div><h3>Automation</h3><p>Scripts that erase repetitive setup work.</p></div>
-                <span class="tag t-pink">craft</span>
+              <div class="acc-item">
+                <button class="acc-btn" aria-expanded="false">
+                  <span class="n">/03</span><h3>Automation</h3>
+                  <span class="badge badge-secondary">craft</span>
+                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="acc-panel"><p>Scripts that erase repetitive setup work — one command instead of an afternoon of manual installs and configuration.</p></div>
               </div>
-              <div class="focus-row" role="listitem">
-                <span class="n">/04</span>
-                <div><h3>Open Source</h3><p>Everything public, everything shareable.</p></div>
-                <span class="tag t-violet">always</span>
+              <div class="acc-item">
+                <button class="acc-btn" aria-expanded="false">
+                  <span class="n">/04</span><h3>Open Source</h3>
+                  <span class="badge badge-secondary">always</span>
+                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="acc-panel"><p>Everything public, everything shareable — so anyone with a phone can pick the tools up and start building.</p></div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      <div class="wrap"><hr class="separator" /></div>
+
       <!-- PROJECTS -->
-      <section id="work" class="projects">
+      <section id="work">
         <div class="wrap">
           <div class="sec-head reveal">
-            <p class="sec-tag">02 — work</p>
+            <span class="badge badge-secondary">Projects</span>
             <h2>Selected projects</h2>
             <p>Tools that bring AI-assisted development to Android. Free, open source, and built to be installed in minutes.</p>
           </div>
 
-          <a class="project reveal" href="https://github.com/DamnSit/claude-code-termux" target="_blank" rel="noopener">
-            <span class="num">01</span>
-            <div>
-              <h3>claude-code-termux</h3>
-              <p>Claude Code running natively in Termux on Android — the full AI coding assistant, installed and working on a phone.</p>
-              <div class="tags"><span>Termux</span><span>Claude Code</span><span>Android</span></div>
+          <div class="tabs-bar reveal">
+            <div class="tabs" role="tablist" aria-label="Filter projects">
+              <button class="tab" role="tab" aria-selected="true" data-filter="all">All</button>
+              <button class="tab" role="tab" aria-selected="false" data-filter="github">GitHub</button>
+              <button class="tab" role="tab" aria-selected="false" data-filter="npm">npm</button>
             </div>
-            <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-          </a>
+            <span class="tabs-note">3 projects · all open source</span>
+          </div>
 
-          <a class="project reveal" href="https://github.com/DamnSit/open-code-termux" target="_blank" rel="noopener">
-            <span class="num">02</span>
-            <div>
-              <h3>open-code-termux</h3>
-              <p>Open Code set up for Termux — an open-source AI coding workflow that runs entirely on Android.</p>
-              <div class="tags"><span>Termux</span><span>Open Source</span><span>AI</span></div>
-            </div>
-            <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-          </a>
+          <div class="cards" id="projectCards">
+            <a class="card reveal" style="--d:0s" data-kind="github" href="https://github.com/DamnSit/claude-code-termux" target="_blank" rel="noopener">
+              <div class="card-head">
+                <span class="card-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6M12 19h8"/></svg></span>
+                <span class="badge badge-secondary">GitHub</span>
+              </div>
+              <div class="card-body">
+                <h3>claude-code-termux</h3>
+                <p>Claude Code running natively in Termux on Android — the full AI coding assistant, installed and working on a phone.</p>
+              </div>
+              <div class="card-tags"><span class="badge badge-outline">Termux</span><span class="badge badge-outline">Claude Code</span><span class="badge badge-outline">Android</span></div>
+              <div class="card-foot">View repository <span class="host">github.com</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </div>
+            </a>
 
-          <a class="project reveal" href="https://www.npmjs.com/package/@xurxuo/claude-code-termux" target="_blank" rel="noopener">
-            <span class="num">03</span>
-            <div>
-              <h3>claude-code-termux <span class="pkg">@xurxuo/claude-code-termux</span></h3>
-              <p>The npm package — install the Termux-ready Claude Code setup with a single command, published under the XurXuo scope.</p>
-              <div class="tags"><span>npm</span><span>Package</span><span>CLI</span></div>
-            </div>
-            <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-          </a>
+            <a class="card reveal" style="--d:.1s" data-kind="github" href="https://github.com/DamnSit/open-code-termux" target="_blank" rel="noopener">
+              <div class="card-head">
+                <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span>
+                <span class="badge badge-secondary">GitHub</span>
+              </div>
+              <div class="card-body">
+                <h3>open-code-termux</h3>
+                <p>Open Code set up for Termux — an open-source AI coding workflow that runs entirely on Android.</p>
+              </div>
+              <div class="card-tags"><span class="badge badge-outline">Termux</span><span class="badge badge-outline">Open Source</span><span class="badge badge-outline">AI</span></div>
+              <div class="card-foot">View repository <span class="host">github.com</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </div>
+            </a>
+
+            <a class="card reveal" style="--d:.2s" data-kind="npm" href="https://www.npmjs.com/package/@xurxuo/claude-code-termux" target="_blank" rel="noopener">
+              <div class="card-head">
+                <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></span>
+                <span class="badge badge-accent">npm</span>
+              </div>
+              <div class="card-body">
+                <h3>claude-code-termux <span class="pkg">@xurxuo/claude-code-termux</span></h3>
+                <p>The npm package — install the Termux-ready Claude Code setup with a single command, published under the XurXuo scope.</p>
+              </div>
+              <div class="card-tags"><span class="badge badge-outline">npm</span><span class="badge badge-outline">Package</span><span class="badge badge-outline">CLI</span></div>
+              <div class="card-foot">View package <span class="host">npmjs.com</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </div>
+            </a>
+          </div>
         </div>
       </section>
 
       <!-- CONNECT -->
-      <section id="connect">
+      <section id="connect" style="padding-top:0">
         <div class="wrap">
           <div class="connect-card reveal">
-            <h2>Let&rsquo;s build something<br />from a phone.</h2>
+            <span class="badge"><span class="dot" aria-hidden="true"></span>Open to connect</span>
+            <h2>Let&rsquo;s build something from a phone.</h2>
             <p>Questions about Termux setups, AI tooling on Android, or a project idea — my inbox is open.</p>
             <div class="connect-actions">
-              <a class="btn btn-light" href="https://t.me/XurXuo" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:19px;height:19px"><path d="M21.9 4.6 18.8 19.3c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.93 8.97-8.1c.39-.35-.08-.54-.6-.2L6.6 13.62 1.83 12.13c-1.04-.32-1.06-1.04.22-1.54l18.63-7.18c.86-.32 1.61.2 1.22 1.19Z"/></svg>
+              <a class="btn btn-accent btn-lg" href="https://t.me/XurXuo" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.8 19.3c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.93 8.97-8.1c.39-.35-.08-.54-.6-.2L6.6 13.62 1.83 12.13c-1.04-.32-1.06-1.04.22-1.54l18.63-7.18c.86-.32 1.61.2 1.22 1.19Z"/></svg>
                 Telegram — @XurXuo
               </a>
-              <a class="btn btn-outline" href="https://github.com/DamnSit" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:19px;height:19px"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              <a class="btn btn-outline btn-lg" href="https://github.com/DamnSit" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
                 github.com/DamnSit
               </a>
             </div>
@@ -567,13 +715,80 @@
     <footer>
       <div class="wrap foot">
         <span>© 2026 DamnSit — Code with AI.</span>
-        <span class="mono">xuo-chan says: happy coding &gt;_</span>
-        <span>
-          <a href="https://github.com/DamnSit" target="_blank" rel="noopener">GitHub</a> ·
+        <span class="mono">xuo says: happy coding &gt;_</span>
+        <nav aria-label="Footer">
+          <a href="https://github.com/DamnSit" target="_blank" rel="noopener">GitHub</a>
           <a href="https://t.me/XurXuo" target="_blank" rel="noopener">Telegram</a>
-        </span>
+        </nav>
       </div>
     </footer>
 
+    <script>
+      (function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* Scroll reveals — content is visible without JS; with JS it
+           fades/blurs in once, driven only by scroll position. */
+        var revealed = document.querySelectorAll('.reveal');
+        if (reduce || !('IntersectionObserver' in window)) {
+          revealed.forEach(function (el) { el.classList.add('in'); });
+        } else {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+            });
+          }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+          revealed.forEach(function (el) { io.observe(el); });
+        }
+
+        /* Accordion — one panel open at a time, height eased in CSS. */
+        var items = Array.prototype.slice.call(document.querySelectorAll('.acc-item'));
+        function setPanel(item, open) {
+          var panel = item.querySelector('.acc-panel');
+          var btn = item.querySelector('.acc-btn');
+          item.classList.toggle('open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0px';
+        }
+        items.forEach(function (item) {
+          setPanel(item, item.classList.contains('open'));
+          item.querySelector('.acc-btn').addEventListener('click', function () {
+            var willOpen = !item.classList.contains('open');
+            items.forEach(function (it) { setPanel(it, false); });
+            if (willOpen) setPanel(item, true);
+          });
+        });
+        window.addEventListener('resize', function () {
+          items.forEach(function (item) {
+            if (item.classList.contains('open')) {
+              var panel = item.querySelector('.acc-panel');
+              panel.style.maxHeight = panel.scrollHeight + 'px';
+            }
+          });
+        });
+
+        /* Project tabs — filter cards with a soft re-entry animation. */
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+        var cards = Array.prototype.slice.call(document.querySelectorAll('#projectCards .card'));
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            tabs.forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+            tab.setAttribute('aria-selected', 'true');
+            var f = tab.getAttribute('data-filter');
+            var i = 0;
+            cards.forEach(function (card) {
+              var show = f === 'all' || card.getAttribute('data-kind') === f;
+              card.classList.toggle('hide', !show);
+              card.classList.remove('pop');
+              if (show) {
+                card.style.setProperty('--d', (i++ * 0.08) + 's');
+                void card.offsetWidth;
+                card.classList.add('pop');
+              }
+            });
+          });
+        });
+      })();
+    </script>
   </body>
 </html>
