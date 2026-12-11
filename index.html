@@ -181,7 +181,7 @@
       .belt-hint{ margin:14px 0 0; font-family:"JetBrains Mono", monospace; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:rgba(242,240,234,.42); }
       /* Telegram/GitHub live inside the hero overlay so they shatter through the
          exact same WebGL burst path (glyphPoints/boxPoints -> burstScreen) as the hero text. */
-      .belt-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; pointer-events:auto; }
+      .belt-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:0; pointer-events:auto; }
       .belt-actions .btn{ pointer-events:auto; }
       @media (max-width:640px){ .belt-actions .btn{ flex:1 1 140px; } }
       /* ============ Planet material: stippled rock, crater insets, orbital rings ============ */
@@ -232,10 +232,6 @@
         <canvas id="beltCanvas" aria-hidden="true"></canvas>
         <div class="belt-overlay">
           <div class="belt-overlay-inner">
-            <p data-shatter class="belt-kicker">DamnSit</p>
-            <h1 data-shatter class="belt-headline">Interfaces with their own gravity.</h1>
-            <p data-shatter class="belt-sub">DamnSit builds AI tooling for Android &amp; Termux — full gravity is on: grab a rock, throw it, and whatever it hits shatters into the belt.</p>
-            <p data-shatter class="belt-hint">Drag empty space to fling · Grab a rock to throw it</p>
             <div class="belt-actions">
               <a class="btn btn-accent btn-lg" data-shatter data-shatter-box href="https://t.me/XurXuo" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.8 19.3c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.93 8.97-8.1c.39-.35-.08-.54-.6-.2L6.6 13.62 1.83 12.13c-1.04-.32-1.06-1.04.22-1.54l18.63-7.18c.86-.32 1.61.2 1.22 1.19Z"/></svg>
