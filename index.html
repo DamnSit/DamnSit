@@ -104,32 +104,6 @@
         mask-image:linear-gradient(to bottom, black 0%, transparent 78%);
       }
 
-      /* ============ Header ============ */
-      header{
-        position:sticky; top:0; z-index:50;
-        background:color-mix(in srgb, var(--background) 78%, transparent);
-        backdrop-filter:blur(12px) saturate(1.4); -webkit-backdrop-filter:blur(12px) saturate(1.4);
-        border-bottom:1px solid var(--border);
-      }
-      .nav{ display:flex; align-items:center; gap:24px; min-height:60px; }
-      .logo{ display:inline-flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; font-size:.98rem; letter-spacing:-0.02em; min-height:44px; }
-      .logo-mark{
-        width:28px; height:28px; border-radius:8px; flex:none;
-        background:var(--primary); color:var(--primary-foreground);
-        display:flex; align-items:center; justify-content:center;
-        font-family:"JetBrains Mono", monospace; font-size:.72rem; font-weight:600;
-      }
-      .logo em{ font-style:normal; color:var(--accent); }
-      .nav-right{ margin-left:auto; display:flex; align-items:center; gap:10px; }
-      .gh-chip{
-        display:inline-flex; align-items:center; gap:7px; text-decoration:none;
-        font-size:.82rem; font-weight:500; color:var(--muted-foreground);
-        border:1px solid var(--border); border-radius:999px; padding:6px 12px; min-height:36px;
-        transition:border-color .2s ease, color .2s ease, background .2s ease;
-      }
-      .gh-chip:hover{ color:var(--foreground); border-color:var(--border-strong); background:var(--muted); }
-      .gh-chip svg{ width:15px; height:15px; }
-
       /* ============ Buttons / badges (shadcn) ============ */
       .btn{
         display:inline-flex; align-items:center; justify-content:center; gap:8px;
@@ -168,17 +142,12 @@
       .hero-in{ animation:heroIn 1s var(--ease) both; animation-delay:var(--d, 0s); }
 
       /* ============ Asteroid Belt Planet hero (ported from components/ui/asteroid-belt-planet) ============ */
-      .belt-hero{ position:relative; isolation:isolate; width:100%; height:min(100svh, 900px); min-height:520px; background:#000; color:#f2f0ea; overflow:hidden; cursor:grab; touch-action:pan-y; }
+      .belt-hero{ position:relative; isolation:isolate; width:100%; height:100svh; height:100dvh; min-height:100svh; background:#000; color:#f2f0ea; overflow:hidden; cursor:grab; touch-action:pan-y; }
       .belt-hero canvas{ position:absolute; inset:0; display:block; width:100% !important; height:100% !important; max-width:none; }
       .belt-fallback{ position:absolute; inset:0; background:radial-gradient(circle at 63% 42%, rgba(242,240,234,.85), rgba(242,240,234,.25) 14%, transparent 15%), radial-gradient(34% 9% at 66% 47%, rgba(242,240,234,.28), transparent 70%); }
       .belt-overlay{ position:absolute; inset:0; z-index:10; pointer-events:none; }
-      .belt-overlay-inner{ position:absolute; left:0; bottom:0; padding:24px; max-width:640px; }
-      @media(min-width:640px){ .belt-overlay-inner{ padding:40px; } }
-      .belt-kicker{ width:fit-content; font-family:"JetBrains Mono", monospace; font-size:11px; text-transform:uppercase; letter-spacing:.3em; opacity:.55; margin:0; color:#f2f0ea; }
-      .belt-headline{ width:fit-content; max-width:15ch; font-family:"JetBrains Mono", monospace; font-size:30px; font-weight:300; line-height:1.08; letter-spacing:-.02em; margin:12px 0 0; color:#f2f0ea; text-wrap:balance; }
-      @media(min-width:640px){ .belt-headline{ font-size:48px; } }
-      .belt-sub{ margin:16px 0 0; font-size:.95rem; line-height:1.6; color:rgba(242,240,234,.72); max-width:38ch; }
-      .belt-hint{ margin:14px 0 0; font-family:"JetBrains Mono", monospace; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:rgba(242,240,234,.42); }
+      .belt-overlay-inner{ position:absolute; left:0; right:0; bottom:0; padding:24px; padding-bottom:max(24px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 24px)); max-width:640px; }
+      @media(min-width:640px){ .belt-overlay-inner{ padding:40px; padding-bottom:max(40px, env(safe-area-inset-bottom, 0px)); } }
       /* Telegram/GitHub live inside the hero overlay so they shatter through the
          exact same WebGL burst path (glyphPoints/boxPoints -> burstScreen) as the hero text. */
       .belt-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:0; pointer-events:auto; }
@@ -191,20 +160,13 @@
         background-image:radial-gradient(rgba(242,240,234,.05) 1px, transparent 1.2px), radial-gradient(rgba(0,0,0,.55) 1px, transparent 1.2px);
         background-size:7px 7px, 11px 11px; background-position:0 0, 3px 5px;
       }
-      .badge,.gh-chip,.btn-outline{
+      .badge,.btn-outline{
         background-image:radial-gradient(rgba(242,240,234,.05) 1px, transparent 1.3px);
         background-size:8px 8px;
       }
       .btn{ box-shadow:inset 0 -6px 12px -8px rgba(0,0,0,.55), var(--shadow-xs); }
       .btn-accent{ box-shadow:inset 0 -6px 12px -8px rgba(0,0,0,.55), 0 10px 24px -12px var(--ring); }
-      .logo-mark{ border-radius:50%; box-shadow:inset -3px -4px 7px -2px rgba(0,0,0,.5), inset 2px 2px 4px -2px rgba(255,255,255,.5); }
       .badge{ border-radius:999px; box-shadow:inset 0 -4px 8px -5px rgba(0,0,0,.9), var(--shadow-xs); }
-      header{ background:rgba(0,0,0,.78); }
-
-      /* ============ Responsive ============ */
-      @media (max-width:640px){
-        .gh-chip span{ display:none; }
-      }
       @media (prefers-reduced-motion: reduce){
         html{ scroll-behavior:auto; }
         *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
@@ -212,19 +174,6 @@
     </style>
   </head>
   <body>
-    <header>
-      <div class="wrap nav">
-        <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true">&gt;_</span>Damn<em>Sit</em></a>
-        <div class="nav-right">
-          <a class="gh-chip" href="https://github.com/DamnSit" target="_blank" rel="noopener" aria-label="DamnSit on GitHub">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-            <span>DamnSit</span>
-          </a>
-          <a class="btn btn-primary btn-sm" href="https://t.me/XurXuo" target="_blank" rel="noopener">Connect</a>
-        </div>
-      </div>
-    </header>
-
     <main id="top">
       <!-- ASTEROID BELT PLANET HERO — vanilla port of components/ui/asteroid-belt-planet.tsx -->
       <section id="beltHero" class="belt-hero" aria-label="A cratered planet with a belt of asteroids revolving around it">
