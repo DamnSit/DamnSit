@@ -6,14 +6,6 @@
 
 <br>
 
-<h3 align="center"><samp>grab a rock. throw it.</samp></h3>
-
-<p align="center">
-  <sub>a monochrome planet, a belt of rocks,<br>and gravity that answers back.</sub>
-</p>
-
-<br>
-
 <p align="center">
   <a href="https://t.me/XurXuo"><img src="./assets/button-telegram.svg" alt="Telegram — @XurXuo" width="208"></a>
   <a href="https://github.com/DamnSit"><img src="./assets/button-github.svg" alt="GitHub — DamnSit" width="208"></a>
