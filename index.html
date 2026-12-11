@@ -120,13 +120,6 @@
         font-family:"JetBrains Mono", monospace; font-size:.72rem; font-weight:600;
       }
       .logo em{ font-style:normal; color:var(--accent); }
-      .nav-links{ display:flex; align-items:center; gap:2px; margin-left:8px; }
-      .nav-links a{
-        text-decoration:none; font-size:.875rem; font-weight:500; color:var(--muted-foreground);
-        padding:8px 12px; border-radius:8px; min-height:40px; display:inline-flex; align-items:center;
-        transition:color .2s ease, background .2s ease;
-      }
-      .nav-links a:hover{ color:var(--foreground); background:var(--muted); }
       .nav-right{ margin-left:auto; display:flex; align-items:center; gap:10px; }
       .gh-chip{
         display:inline-flex; align-items:center; gap:7px; text-decoration:none;
@@ -171,12 +164,6 @@
       .separator{ height:1px; background:var(--border); border:0; margin:0; }
 
       /* ============ Reveal motion (Animate UI-style, autonomous) ============ */
-      .js .reveal{ opacity:0; transform:translateY(22px); filter:blur(6px); }
-      .js .reveal.in{
-        opacity:1; transform:none; filter:blur(0);
-        transition:opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease);
-        transition-delay:var(--d, 0s);
-      }
       @keyframes heroIn{ from{ opacity:0; transform:translateY(26px); filter:blur(8px);} to{ opacity:1; transform:none; filter:blur(0);} }
       .hero-in{ animation:heroIn 1s var(--ease) both; animation-delay:var(--d, 0s); }
 
@@ -194,167 +181,8 @@
       .belt-hint{ margin:14px 0 0; font-family:"JetBrains Mono", monospace; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:rgba(242,240,234,.42); }
 
       /* ============ Hero ============ */
-      .hero{ position:relative; padding:40px 0 0; text-align:center; }
-      .hero .badge{ animation:heroIn .9s var(--ease) both; }
-      h1{
-        font-size:clamp(2.6rem, 6.4vw, 4.3rem); font-weight:800; line-height:1.04;
-        letter-spacing:-0.045em; margin:26px auto 0; max-width:15ch; text-wrap:balance;
-      }
-      h1 .accent-word{ color:var(--accent); }
-      h1 .muted-word{ color:var(--faint); }
-      .hero-lead{ font-size:1.13rem; line-height:1.65; color:var(--muted-foreground); max-width:36rem; margin:22px auto 0; text-wrap:balance; }
-      .hero-lead strong{ color:var(--foreground); font-weight:600; }
+      .hero{ position:relative; padding:40px 0 72px; text-align:center; }
       .hero-actions{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:32px; }
-      .hero-meta{ display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:26px; }
-      .hero-meta span{
-        font-family:"JetBrains Mono", monospace; font-size:.76rem; font-weight:500;
-        color:var(--muted-foreground); background:var(--muted); border-radius:7px; padding:6px 11px;
-      }
-
-      /* ============ Showcase window (21st.dev block) ============ */
-      .showcase{ margin-top:64px; text-align:left; }
-      .window{
-        border:1px solid var(--border); border-radius:16px; background:var(--card);
-        box-shadow:var(--shadow-lg); overflow:hidden;
-      }
-      .window-bar{
-        display:flex; align-items:center; gap:14px;
-        padding:11px 16px; border-bottom:1px solid var(--border); background:var(--background-soft);
-      }
-      .window-dots{ display:flex; gap:7px; }
-      .window-dots i{ width:11px; height:11px; border-radius:50%; background:var(--border-strong); display:block; }
-      .window-dots i:first-child{ background:#8a877e; } .window-dots i:nth-child(2){ background:#55534c; } .window-dots i:nth-child(3){ background:#2e2e2a; }
-      .window-url{
-        flex:1; max-width:340px; margin:0 auto; text-align:center;
-        font-family:"JetBrains Mono", monospace; font-size:.74rem; color:var(--muted-foreground);
-        background:var(--muted); border-radius:7px; padding:5px 12px;
-        overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-      }
-      .window-body{ display:block; }
-      .pane-side{ display:flex; flex-direction:column; }
-      .term{ border-bottom:1px solid var(--border); background:#0c0c10; color:#e4e4e7; }
-      @media (prefers-color-scheme: dark){ .term{ background:#08080a; } }
-      .term-head{
-        display:flex; align-items:center; gap:8px; padding:11px 16px;
-        border-bottom:1px solid rgba(255,255,255,.08);
-        font-family:"JetBrains Mono", monospace; font-size:.74rem; color:#a1a1aa;
-      }
-      .term-head .live{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; color:#f2f0ea; }
-      .term-head .live i{ width:6px; height:6px; border-radius:50%; background:#f2f0ea; animation:pulse 2.4s ease-in-out infinite; }
-      .term-body{ padding:18px 20px 22px; font-family:"JetBrains Mono", monospace; font-size:.82rem; line-height:2.05; min-height:196px; }
-      .term-body .p{ color:#cfccc2; } .term-body .c{ color:#f2f0ea; } .term-body .o{ color:#8f8c82; } .term-body .g{ color:#ffffff; }
-      .cursor{ display:inline-block; width:8px; height:15px; background:#f2f0ea; vertical-align:-2px; animation:blinkc 1.1s steps(1) infinite; }
-      @keyframes blinkc{ 0%,55%{ opacity:1;} 56%,100%{ opacity:0;} }
-      .pane-facts{ display:grid; grid-template-columns:repeat(3, 1fr); flex:1; }
-      .fact{ padding:20px; display:flex; flex-direction:column; gap:4px; justify-content:center; }
-      .fact + .fact{ border-left:1px solid var(--border); }
-      .fact b{ font-size:1.02rem; font-weight:700; letter-spacing:-0.02em; }
-      .fact span{ font-size:.82rem; color:var(--muted-foreground); line-height:1.45; }
-
-
-      /* ============ Sections ============ */
-      section{ padding:96px 0; }
-      .sec-head{ max-width:620px; margin-bottom:48px; }
-      .sec-head.center{ margin-left:auto; margin-right:auto; text-align:center; }
-      .sec-head h2{ font-size:clamp(1.8rem, 3.8vw, 2.5rem); font-weight:800; letter-spacing:-0.035em; line-height:1.12; margin:18px 0 0; text-wrap:balance; }
-      .sec-head p{ color:var(--muted-foreground); font-size:1.02rem; margin:14px 0 0; }
-
-      /* About + accordion */
-      .about-grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:start; }
-      .about-copy p{ color:var(--muted-foreground); font-size:1.05rem; margin:0 0 18px; max-width:34rem; }
-      .about-copy p strong{ color:var(--foreground); font-weight:600; }
-      .about-copy .jp{ font-weight:700; color:var(--foreground); font-size:1.12rem; margin-top:26px; letter-spacing:0; }
-      .about-copy .jp small{ display:block; font-weight:400; font-size:.9rem; color:var(--muted-foreground); margin-top:3px; }
-      .about-badges{ display:flex; flex-wrap:wrap; gap:8px; margin-top:26px; }
-
-      .accordion{ border:1px solid var(--border); border-radius:var(--radius); background:var(--card); box-shadow:var(--shadow-xs); overflow:hidden; }
-      .acc-item + .acc-item{ border-top:1px solid var(--border); }
-      .acc-btn{
-        width:100%; display:flex; align-items:center; gap:14px; text-align:left;
-        background:none; border:0; padding:18px 20px; cursor:pointer; min-height:56px;
-        transition:background .2s ease;
-      }
-      .acc-btn:hover{ background:var(--muted); }
-      .acc-btn .n{ font-family:"JetBrains Mono", monospace; font-size:.74rem; font-weight:500; color:var(--faint); width:26px; flex:none; }
-      .acc-btn h3{ font-size:.98rem; font-weight:600; letter-spacing:-0.015em; margin:0; flex:1; }
-      .acc-btn .badge{ flex:none; }
-      .acc-btn .chev{ width:16px; height:16px; flex:none; color:var(--muted-foreground); transition:transform .45s var(--ease); }
-      .acc-item.open .acc-btn .chev{ transform:rotate(180deg); }
-      .acc-panel{ max-height:0; overflow:hidden; transition:max-height .55s var(--ease); }
-      .acc-panel p{ margin:0; padding:0 20px 20px 60px; font-size:.93rem; color:var(--muted-foreground); max-width:30rem; }
-
-      /* ============ Projects: tabs + cards ============ */
-      .tabs-bar{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:28px; }
-      .tabs{
-        display:inline-flex; align-items:center; gap:2px;
-        background:var(--muted); border-radius:10px; padding:3px;
-      }
-      .tab{
-        border:0; background:transparent; cursor:pointer;
-        font-size:.875rem; font-weight:500; color:var(--muted-foreground);
-        padding:7px 16px; border-radius:8px; min-height:36px;
-        transition:color .25s ease, background .25s ease, box-shadow .25s ease;
-      }
-      .tab:hover{ color:var(--foreground); }
-      .tab[aria-selected="true"]{ background:var(--card); color:var(--foreground); box-shadow:var(--shadow-xs); }
-      .tabs-note{ font-family:"JetBrains Mono", monospace; font-size:.76rem; color:var(--faint); }
-
-      .cards{ display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; }
-      .card{
-        display:flex; flex-direction:column;
-        background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
-        box-shadow:var(--shadow-xs); text-decoration:none; overflow:hidden;
-        transition:transform .45s var(--ease), box-shadow .45s var(--ease), border-color .3s ease, opacity .45s var(--ease);
-      }
-      .card:hover{ transform:translateY(-4px); box-shadow:var(--shadow-sm); border-color:var(--border-strong); }
-      .card.hide{ display:none; }
-      .card.pop{ animation:cardIn .55s var(--ease) both; animation-delay:var(--d, 0s); }
-      @keyframes cardIn{ from{ opacity:0; transform:translateY(14px) scale(.985);} to{ opacity:1; transform:none;} }
-      .card-head{ padding:22px 22px 0; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-      .card-icon{
-        width:40px; height:40px; border-radius:10px; flex:none;
-        background:var(--muted); border:1px solid var(--border);
-        display:flex; align-items:center; justify-content:center; color:var(--foreground);
-      }
-      .card-icon svg{ width:19px; height:19px; }
-      .card-icon.accent{ background:var(--accent-soft); border-color:transparent; color:var(--accent-deep); }
-      .card-body{ padding:16px 22px 0; flex:1; }
-      .card-body h3{ font-size:1.06rem; font-weight:700; letter-spacing:-0.02em; margin:0; overflow-wrap:anywhere; }
-      .card-body h3 .pkg{ display:block; font-family:"JetBrains Mono", monospace; font-size:.72rem; font-weight:500; color:var(--accent-deep); margin-top:5px; letter-spacing:0; }
-      .card-body p{ margin:10px 0 0; font-size:.92rem; color:var(--muted-foreground); line-height:1.6; }
-      .card-tags{ display:flex; flex-wrap:wrap; gap:6px; padding:18px 22px 0; }
-      .card-foot{
-        display:flex; align-items:center; gap:8px; margin-top:22px;
-        padding:15px 22px; border-top:1px solid var(--border);
-        font-size:.875rem; font-weight:500; color:var(--foreground);
-      }
-      .card-foot svg{ width:15px; height:15px; margin-left:auto; color:var(--muted-foreground); transition:transform .35s var(--ease), color .3s ease; }
-      .card:hover .card-foot svg{ transform:translate(2px,-2px); color:var(--accent); }
-      .card-foot .host{ color:var(--muted-foreground); font-weight:400; font-family:"JetBrains Mono", monospace; font-size:.76rem; }
-
-      /* ============ Connect ============ */
-      .connect-card{
-        border:1px solid var(--border); border-radius:16px; background:var(--card);
-        box-shadow:var(--shadow-sm); padding:64px 32px; text-align:center; position:relative; overflow:hidden;
-      }
-      .connect-card::before{
-        content:""; position:absolute; inset:0; pointer-events:none;
-        background:radial-gradient(480px 240px at 50% -80px, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
-      }
-      .connect-card > *{ position:relative; }
-      .connect-card h2{ font-size:clamp(1.8rem, 3.8vw, 2.5rem); font-weight:800; letter-spacing:-0.035em; line-height:1.12; margin:18px 0 0; text-wrap:balance; }
-      .connect-card p{ color:var(--muted-foreground); max-width:28rem; margin:14px auto 0; }
-      .connect-actions{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:32px; }
-      .connect-card .badge{ margin:0 auto; }
-
-      footer{ border-top:1px solid var(--border); padding:28px 0 36px; background:var(--background-soft); }
-      .foot{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; color:var(--muted-foreground); font-size:.85rem; }
-      .foot .mono{ font-size:.76rem; color:var(--faint); }
-      .foot nav{ display:flex; gap:4px; }
-      .foot a{ text-decoration:none; font-weight:500; padding:8px 10px; border-radius:7px; min-height:36px; display:inline-flex; align-items:center; transition:color .2s ease, background .2s ease; }
-      .foot a:hover{ color:var(--foreground); background:var(--muted); }
-
-
       /* ============ Planet material: stippled rock, crater insets, orbital rings ============ */
       html{ color-scheme:dark; }
       body::after{
@@ -362,66 +190,24 @@
         background-image:radial-gradient(rgba(242,240,234,.05) 1px, transparent 1.2px), radial-gradient(rgba(0,0,0,.55) 1px, transparent 1.2px);
         background-size:7px 7px, 11px 11px; background-position:0 0, 3px 5px;
       }
-      .card,.accordion,.connect-card,.window,.badge,.gh-chip,.tabs,.hero-meta span,.fact,.btn-outline{
+      .badge,.gh-chip,.btn-outline{
         background-image:radial-gradient(rgba(242,240,234,.05) 1px, transparent 1.3px);
         background-size:8px 8px;
       }
-      .card,.accordion,.connect-card,.window{
-        border-radius:22px;
-        box-shadow:inset 0 1px 0 rgba(242,240,234,.05), inset 0 -18px 30px -20px rgba(0,0,0,.95), inset 12px 0 24px -18px rgba(0,0,0,.85), var(--shadow-sm);
-      }
-      .card:hover{ box-shadow:inset 0 1px 0 rgba(242,240,234,.07), inset 0 -18px 30px -20px rgba(0,0,0,.95), 0 0 0 1px rgba(242,240,234,.22), var(--shadow-sm); }
       .btn{ box-shadow:inset 0 -6px 12px -8px rgba(0,0,0,.55), var(--shadow-xs); }
       .btn-accent{ box-shadow:inset 0 -6px 12px -8px rgba(0,0,0,.55), 0 10px 24px -12px var(--ring); }
       .logo-mark{ border-radius:50%; box-shadow:inset -3px -4px 7px -2px rgba(0,0,0,.5), inset 2px 2px 4px -2px rgba(255,255,255,.5); }
-      .card-icon{ border-radius:50%; box-shadow:inset -4px -5px 8px -4px rgba(0,0,0,.9), inset 2px 2px 5px -2px rgba(242,240,234,.28); }
       .badge{ border-radius:999px; box-shadow:inset 0 -4px 8px -5px rgba(0,0,0,.9), var(--shadow-xs); }
-      h1 .accent-word{ text-decoration:underline; text-decoration-style:dotted; text-decoration-thickness:3px; text-underline-offset:8px; }
-      /* belt-like tilted elliptical ring instead of a straight rule */
-      .separator{
-        height:26px; border:0; transform:rotate(-1.6deg);
-        background:radial-gradient(ellipse 62% 100% at 50% 50%, transparent 55%, rgba(242,240,234,.38) 57%, rgba(242,240,234,.38) 60%, transparent 63%);
-      }
-      /* orbital ring framing the connect card, tilted like the belt */
-      .connect-card::after{
-        content:""; position:absolute; left:50%; top:50%; width:135%; aspect-ratio:3.4;
-        transform:translate(-50%,-50%) rotate(-8deg);
-        border:1px solid rgba(242,240,234,.15); border-radius:50%; pointer-events:none;
-      }
-      .connect-card::before{
-        background:radial-gradient(480px 240px at 50% -80px, rgba(242,240,234,.12), transparent 70%);
-      }
-      /* cratered window frame */
-      .window{ position:relative; }
-      .window-bar{ background:var(--background-soft); background-image:radial-gradient(rgba(242,240,234,.05) 1px, transparent 1.3px); background-size:8px 8px; }
-      .term{ background:#000; background-image:radial-gradient(rgba(242,240,234,.045) 1px, transparent 1.3px); background-size:8px 8px; }
-      .fact b{ font-family:"JetBrains Mono", monospace; font-weight:600; letter-spacing:-0.01em; }
-      .tabs{ box-shadow:inset 0 -6px 12px -8px rgba(0,0,0,.9); }
-      .tab[aria-selected="true"]{ background:#f2f0ea; color:#000; }
-      footer{ background:var(--background-soft); background-image:radial-gradient(rgba(242,240,234,.04) 1px, transparent 1.3px); background-size:9px 9px; }
       header{ background:rgba(0,0,0,.78); }
 
       /* ============ Responsive ============ */
-      @media (max-width:960px){
-        .cards{ grid-template-columns:1fr; }
-        .about-grid{ grid-template-columns:1fr; gap:40px; }
-      }
       @media (max-width:640px){
-        .js .reveal{ opacity:1; transform:none; filter:none; }
-        .hero{ padding:28px 0 0; }
-        section{ padding:64px 0; }
-        .nav-links{ display:none; }
+        .hero{ padding:28px 0 56px; }
         .gh-chip span{ display:none; }
-        .pane-facts{ grid-template-columns:1fr; }
-        .fact + .fact{ border-left:0; border-top:1px solid var(--border); }
-        .acc-panel p{ padding-left:20px; }
-        .connect-card{ padding:48px 22px; }
-        .showcase{ margin-top:44px; }
       }
       @media (prefers-reduced-motion: reduce){
         html{ scroll-behavior:auto; }
         *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
-        .js .reveal{ opacity:1; transform:none; filter:none; }
       }
     </style>
   </head>
@@ -429,17 +215,12 @@
     <header>
       <div class="wrap nav">
         <a class="logo" data-shatter href="#top"><span class="logo-mark" aria-hidden="true">&gt;_</span>Damn<em>Sit</em></a>
-        <nav class="nav-links" aria-label="Main">
-          <a data-shatter href="#about">About</a>
-          <a data-shatter href="#work">Projects</a>
-          <a data-shatter href="#connect">Connect</a>
-        </nav>
         <div class="nav-right">
           <a class="gh-chip" data-shatter href="https://github.com/DamnSit" target="_blank" rel="noopener" aria-label="DamnSit on GitHub">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
             <span>DamnSit</span>
           </a>
-          <a class="btn btn-primary btn-sm" data-shatter href="#connect">Connect</a>
+          <a class="btn btn-primary btn-sm" data-shatter href="https://t.me/XurXuo" target="_blank" rel="noopener">Connect</a>
         </div>
       </div>
     </header>
@@ -473,267 +254,11 @@
               GitHub — DamnSit
             </a>
           </div>
-
-          <!-- SHOWCASE WINDOW -->
-          <div class="showcase hero-in" style="--d:.5s">
-            <div class="window" data-shatter>
-              <div class="window-bar" aria-hidden="true">
-                <span class="window-dots"><i></i><i></i><i></i></span>
-                <span class="window-url">damnsit — portfolio</span>
-                <span style="width:52px"></span>
-              </div>
-              <div class="window-body">
-                <div class="pane-side">
-                  <div class="term" aria-label="Terminal preview">
-                    <div class="term-head"><span>termux — zsh</span><span class="live"><i></i>running</span></div>
-                    <div class="term-body" aria-hidden="true">
-                      <div><span class="p">~</span> <span class="c">$ whoami</span></div>
-                      <div class="o">damnsit — developer, tinkerer, open source</div>
-                      <div><span class="p">~</span> <span class="c">$ claude</span></div>
-                      <div class="o">Claude Code, running natively on Android <span class="g">✓</span></div>
-                      <div><span class="p">~</span> <span class="cursor"></span></div>
-                    </div>
-                  </div>
-                  <div class="pane-facts">
-                    <div class="fact"><b>Android-first</b><span>A complete workstation, no laptop required.</span></div>
-                    <div class="fact"><b>Open source</b><span>Every project public and free to use.</span></div>
-                    <div class="fact"><b>On npm</b><span>Published as @xurxuo/claude-code-termux.</span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
-
-      <!-- ABOUT -->
-      <section id="about">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <span class="badge badge-secondary" data-shatter>About</span>
-            <h2 data-shatter>A full dev environment, in your pocket.</h2>
-          </div>
-          <div class="about-grid">
-            <div class="about-copy reveal">
-              <p>Most people wait for a laptop. I build on <strong>Android</strong> — with <strong>Termux</strong> as the terminal and AI assistants as pair programmers, a phone becomes a complete workstation for writing, testing and shipping code.</p>
-              <p>My projects focus on removing friction: installing modern AI coding tools on Termux, automating the boring setup, and sharing everything as <strong>open source</strong> so anyone with a phone can start building.</p>
-              <p class="jp">ポケットの中の開発環境。<small>&ldquo;A development environment, right in your pocket.&rdquo;</small></p>
-              <div class="about-badges">
-                <span class="badge badge-outline">Android</span>
-                <span class="badge badge-outline">Termux</span>
-                <span class="badge badge-outline">Claude Code</span>
-                <span class="badge badge-outline">Automation</span>
-                <span class="badge badge-accent">Open Source</span>
-              </div>
-            </div>
-
-            <div class="accordion reveal" data-shatter style="--d:.12s" id="focusAccordion">
-              <div class="acc-item open">
-                <button class="acc-btn" aria-expanded="true">
-                  <span class="n">/01</span><h3>Android &amp; Termux</h3>
-                  <span class="badge badge-accent">core</span>
-                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <div class="acc-panel"><p>Serious development on mobile hardware — Termux as a real Linux terminal, with a full toolchain running natively on the phone.</p></div>
-              </div>
-              <div class="acc-item">
-                <button class="acc-btn" aria-expanded="false">
-                  <span class="n">/02</span><h3>AI Tooling</h3>
-                  <span class="badge badge-secondary">focus</span>
-                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <div class="acc-panel"><p>Claude Code and AI assistants, anywhere — set up and tuned to run where they were never supposed to run: inside Termux on Android.</p></div>
-              </div>
-              <div class="acc-item">
-                <button class="acc-btn" aria-expanded="false">
-                  <span class="n">/03</span><h3>Automation</h3>
-                  <span class="badge badge-secondary">craft</span>
-                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <div class="acc-panel"><p>Scripts that erase repetitive setup work — one command instead of an afternoon of manual installs and configuration.</p></div>
-              </div>
-              <div class="acc-item">
-                <button class="acc-btn" aria-expanded="false">
-                  <span class="n">/04</span><h3>Open Source</h3>
-                  <span class="badge badge-secondary">always</span>
-                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <div class="acc-panel"><p>Everything public, everything shareable — so anyone with a phone can pick the tools up and start building.</p></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div class="wrap"><hr class="separator" /></div>
-
-      <!-- PROJECTS -->
-      <section id="work">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <span class="badge badge-secondary" data-shatter>Projects</span>
-            <h2 data-shatter>Selected projects</h2>
-            <p>Tools that bring AI-assisted development to Android. Free, open source, and built to be installed in minutes.</p>
-          </div>
-
-          <div class="tabs-bar reveal">
-            <div class="tabs" data-shatter role="tablist" aria-label="Filter projects">
-              <button class="tab" role="tab" aria-selected="true" data-filter="all">All</button>
-              <button class="tab" role="tab" aria-selected="false" data-filter="github">GitHub</button>
-              <button class="tab" role="tab" aria-selected="false" data-filter="npm">npm</button>
-            </div>
-            <span class="tabs-note">3 projects · all open source</span>
-          </div>
-
-          <div class="cards" id="projectCards">
-            <a class="card reveal" data-shatter style="--d:0s" data-kind="github" href="https://github.com/DamnSit/claude-code-termux" target="_blank" rel="noopener">
-              <div class="card-head">
-                <span class="card-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6M12 19h8"/></svg></span>
-                <span class="badge badge-secondary">GitHub</span>
-              </div>
-              <div class="card-body">
-                <h3>claude-code-termux</h3>
-                <p>Claude Code running natively in Termux on Android — the full AI coding assistant, installed and working on a phone.</p>
-              </div>
-              <div class="card-tags"><span class="badge badge-outline">Termux</span><span class="badge badge-outline">Claude Code</span><span class="badge badge-outline">Android</span></div>
-              <div class="card-foot">View repository <span class="host">github.com</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-              </div>
-            </a>
-
-            <a class="card reveal" data-shatter style="--d:.1s" data-kind="github" href="https://github.com/DamnSit/open-code-termux" target="_blank" rel="noopener">
-              <div class="card-head">
-                <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span>
-                <span class="badge badge-secondary">GitHub</span>
-              </div>
-              <div class="card-body">
-                <h3>open-code-termux</h3>
-                <p>Open Code set up for Termux — an open-source AI coding workflow that runs entirely on Android.</p>
-              </div>
-              <div class="card-tags"><span class="badge badge-outline">Termux</span><span class="badge badge-outline">Open Source</span><span class="badge badge-outline">AI</span></div>
-              <div class="card-foot">View repository <span class="host">github.com</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-              </div>
-            </a>
-
-            <a class="card reveal" data-shatter style="--d:.2s" data-kind="npm" href="https://www.npmjs.com/package/@xurxuo/claude-code-termux" target="_blank" rel="noopener">
-              <div class="card-head">
-                <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></span>
-                <span class="badge badge-accent">npm</span>
-              </div>
-              <div class="card-body">
-                <h3>claude-code-termux <span class="pkg">@xurxuo/claude-code-termux</span></h3>
-                <p>The npm package — install the Termux-ready Claude Code setup with a single command, published under the XurXuo scope.</p>
-              </div>
-              <div class="card-tags"><span class="badge badge-outline">npm</span><span class="badge badge-outline">Package</span><span class="badge badge-outline">CLI</span></div>
-              <div class="card-foot">View package <span class="host">npmjs.com</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-              </div>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- CONNECT -->
-      <section id="connect" style="padding-top:0">
-        <div class="wrap">
-          <div class="connect-card reveal">
-            <span class="badge"><span class="dot" aria-hidden="true"></span>Open to connect</span>
-            <h2 data-shatter>Let&rsquo;s build something from a phone.</h2>
-            <p data-shatter>Questions about Termux setups, AI tooling on Android, or a project idea — my inbox is open.</p>
-            <div class="connect-actions">
-              <a class="btn btn-accent btn-lg" data-shatter href="https://t.me/XurXuo" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.8 19.3c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.93 8.97-8.1c.39-.35-.08-.54-.6-.2L6.6 13.62 1.83 12.13c-1.04-.32-1.06-1.04.22-1.54l18.63-7.18c.86-.32 1.61.2 1.22 1.19Z"/></svg>
-                Telegram — @XurXuo
-              </a>
-              <a class="btn btn-outline btn-lg" data-shatter href="https://github.com/DamnSit" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-                github.com/DamnSit
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
-    <footer>
-      <div class="wrap foot">
-        <span>© 2026 DamnSit — Code with AI.</span>
-        <span class="mono">happy coding &gt;_</span>
-        <nav aria-label="Footer">
-          <a href="https://github.com/DamnSit" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://t.me/XurXuo" target="_blank" rel="noopener">Telegram</a>
-        </nav>
-      </div>
-    </footer>
 
-    <script>
-      (function () {
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        /* Scroll reveals — content is visible without JS; with JS it
-           fades/blurs in once, driven only by scroll position. */
-        var revealed = document.querySelectorAll('.reveal');
-        if (reduce || !('IntersectionObserver' in window)) {
-          revealed.forEach(function (el) { el.classList.add('in'); });
-        } else {
-          var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (e) {
-              if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-            });
-          }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-          revealed.forEach(function (el) { io.observe(el); });
-        }
-
-        /* Accordion — one panel open at a time, height eased in CSS. */
-        var items = Array.prototype.slice.call(document.querySelectorAll('.acc-item'));
-        function setPanel(item, open) {
-          var panel = item.querySelector('.acc-panel');
-          var btn = item.querySelector('.acc-btn');
-          item.classList.toggle('open', open);
-          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0px';
-        }
-        items.forEach(function (item) {
-          setPanel(item, item.classList.contains('open'));
-          item.querySelector('.acc-btn').addEventListener('click', function () {
-            var willOpen = !item.classList.contains('open');
-            items.forEach(function (it) { setPanel(it, false); });
-            if (willOpen) setPanel(item, true);
-          });
-        });
-        window.addEventListener('resize', function () {
-          items.forEach(function (item) {
-            if (item.classList.contains('open')) {
-              var panel = item.querySelector('.acc-panel');
-              panel.style.maxHeight = panel.scrollHeight + 'px';
-            }
-          });
-        });
-
-        /* Project tabs — filter cards with a soft re-entry animation. */
-        var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-        var cards = Array.prototype.slice.call(document.querySelectorAll('#projectCards .card'));
-        tabs.forEach(function (tab) {
-          tab.addEventListener('click', function () {
-            tabs.forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
-            tab.setAttribute('aria-selected', 'true');
-            var f = tab.getAttribute('data-filter');
-            var i = 0;
-            cards.forEach(function (card) {
-              var show = f === 'all' || card.getAttribute('data-kind') === f;
-              card.classList.toggle('hide', !show);
-              card.classList.remove('pop');
-              if (show) {
-                card.style.setProperty('--d', (i++ * 0.08) + 's');
-                void card.offsetWidth;
-                card.classList.add('pop');
-              }
-            });
-          });
-        });
-      })();
-    </script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
 <script>
 (function(){
