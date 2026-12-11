@@ -179,13 +179,11 @@
       @media(min-width:640px){ .belt-headline{ font-size:48px; } }
       .belt-sub{ margin:16px 0 0; font-size:.95rem; line-height:1.6; color:rgba(242,240,234,.72); max-width:38ch; }
       .belt-hint{ margin:14px 0 0; font-family:"JetBrains Mono", monospace; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:rgba(242,240,234,.42); }
-      /* Page-wide shatter layer: the WebGL canvas only covers the hero, so bursts
-         for elements outside it (header, Telegram/GitHub buttons below) render here. */
-      #pageShatter{ position:fixed; inset:0; width:100%; height:100%; z-index:90; pointer-events:none; }
-
-      /* ============ Hero ============ */
-      .hero{ position:relative; padding:40px 0 72px; text-align:center; }
-      .hero-actions{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:32px; }
+      /* Telegram/GitHub live inside the hero overlay so they shatter through the
+         exact same WebGL burst path (glyphPoints/boxPoints -> burstScreen) as the hero text. */
+      .belt-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; pointer-events:auto; }
+      .belt-actions .btn{ pointer-events:auto; }
+      @media (max-width:640px){ .belt-actions .btn{ flex:1 1 140px; } }
       /* ============ Planet material: stippled rock, crater insets, orbital rings ============ */
       html{ color-scheme:dark; }
       body::after{
@@ -205,7 +203,6 @@
 
       /* ============ Responsive ============ */
       @media (max-width:640px){
-        .hero{ padding:28px 0 56px; }
         .gh-chip span{ display:none; }
       }
       @media (prefers-reduced-motion: reduce){
@@ -217,13 +214,13 @@
   <body>
     <header>
       <div class="wrap nav">
-        <a class="logo" data-shatter href="#top"><span class="logo-mark" aria-hidden="true">&gt;_</span>Damn<em>Sit</em></a>
+        <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true">&gt;_</span>Damn<em>Sit</em></a>
         <div class="nav-right">
-          <a class="gh-chip" data-shatter href="https://github.com/DamnSit" target="_blank" rel="noopener" aria-label="DamnSit on GitHub">
+          <a class="gh-chip" href="https://github.com/DamnSit" target="_blank" rel="noopener" aria-label="DamnSit on GitHub">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
             <span>DamnSit</span>
           </a>
-          <a class="btn btn-primary btn-sm" data-shatter href="https://t.me/XurXuo" target="_blank" rel="noopener">Connect</a>
+          <a class="btn btn-primary btn-sm" href="https://t.me/XurXuo" target="_blank" rel="noopener">Connect</a>
         </div>
       </div>
     </header>
@@ -239,30 +236,23 @@
             <h1 data-shatter class="belt-headline">Interfaces with their own gravity.</h1>
             <p data-shatter class="belt-sub">DamnSit builds AI tooling for Android &amp; Termux — full gravity is on: grab a rock, throw it, and whatever it hits shatters into the belt.</p>
             <p data-shatter class="belt-hint">Drag empty space to fling · Grab a rock to throw it</p>
+            <div class="belt-actions">
+              <a class="btn btn-accent btn-lg" data-shatter data-shatter-box href="https://t.me/XurXuo" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.8 19.3c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.93 8.97-8.1c.39-.35-.08-.54-.6-.2L6.6 13.62 1.83 12.13c-1.04-.32-1.06-1.04.22-1.54l18.63-7.18c.86-.32 1.61.2 1.22 1.19Z"/></svg>
+                Telegram — @XurXuo
+              </a>
+              <a class="btn btn-outline btn-lg" data-shatter data-shatter-box href="https://github.com/DamnSit" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                GitHub — DamnSit
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- HERO -->
-      <div class="hero">
-        <div class="hero-backdrop" aria-hidden="true"></div>
-        <div class="wrap" style="position:relative">
-          <div class="hero-actions hero-in" style="--d:.08s; margin-top:0">
-            <a class="btn btn-accent btn-lg" data-shatter data-shatter-box href="https://t.me/XurXuo" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.8 19.3c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.93 8.97-8.1c.39-.35-.08-.54-.6-.2L6.6 13.62 1.83 12.13c-1.04-.32-1.06-1.04.22-1.54l18.63-7.18c.86-.32 1.61.2 1.22 1.19Z"/></svg>
-              Telegram — @XurXuo
-            </a>
-            <a class="btn btn-outline btn-lg" data-shatter data-shatter-box href="https://github.com/DamnSit" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-              GitHub — DamnSit
-            </a>
-          </div>
-        </div>
-      </div>
     </main>
 
 
-  <canvas id="pageShatter" aria-hidden="true"></canvas>
   <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
 <script>
 (function(){
@@ -371,22 +361,6 @@ var quality=1,width=1,height=1,dpr=1,cssW=1,cssH=1,renderScale=1;
 function resize(){cssW=Math.max(1,canvas.clientWidth);cssH=Math.max(1,canvas.clientHeight);dpr=Math.min(window.devicePixelRatio||1,2)*Math.max(0.25,renderScale);width=Math.max(1,Math.floor(canvas.clientWidth*dpr));height=Math.max(1,Math.floor(canvas.clientHeight*dpr));renderer.setSize(width,height,false);}
 resize();
 var time=18,clock=0,par=[0,0],target=null,lastPointer=-Infinity,fling=0,tiltOffset=0,drag=null;var broken=new Map();var reform=9000,interactive=true,shatter=true;
-/* ---- Page shatter layer (2D): bursts for [data-shatter] elements OUTSIDE the hero ----
-   The WebGL canvas is clipped to the hero box, so burstScreen() points for the header or
-   the Telegram/GitHub buttons below the hero land off-canvas and never render — the element
-   only got visibility:hidden ("cuma hilang"). This fixed full-viewport canvas draws the same
-   effect in viewport coordinates: glyph/box grains + small tumbling rocks that burst out,
-   then get pulled by gravity back into the belt ring around the planet, plus the thrown
-   rock itself while it travels outside the hero canvas. */
-var psCanvas=document.getElementById("pageShatter");var psCtx=psCanvas?psCanvas.getContext("2d"):null;var psParts=[];var psDpr=1,psW=0,psH=0;
-function psResize(){if(!psCanvas)return;psDpr=Math.min(window.devicePixelRatio||1,2);psW=window.innerWidth||1;psH=window.innerHeight||1;psCanvas.width=Math.round(psW*psDpr);psCanvas.height=Math.round(psH*psDpr);}
-psResize();window.addEventListener("resize",psResize);
-var rockShapes=[];for(var rsi=0;rsi<6;rsi++){var shp=[];var npts=7+Math.floor(Math.random()*3);for(var rpi=0;rpi<npts;rpi++){var sang=(rpi/npts)*Math.PI*2;var srad=0.62+Math.random()*0.55;shp.push([Math.cos(sang)*srad,Math.sin(sang)*srad]);}rockShapes.push(shp);}
-function psSpawn(pts,hitX,hitY){if(!psCtx)return;var n=Math.floor(pts.length/2);if(!n)return;var chunkEvery=Math.max(14,Math.floor(n/46));for(var j=0;j<n;j++){var x=pts[j*2],y=pts[j*2+1];var dx=x-hitX,dy=y-hitY;var dist=Math.hypot(dx,dy)||1;var sp=(90+Math.random()*260)*Math.exp(-dist*0.004)+36;var isChunk=(j%chunkEvery===chunkEvery-1);var beltRx=90+Math.random()*270,beltAng=Math.random()*Math.PI*2;psParts.push({x:x,y:y,vx:dx/dist*sp+(Math.random()-0.5)*90,vy:dy/dist*sp+(Math.random()-0.5)*90,size:isChunk?5+Math.random()*8:1.6+Math.random()*2.2,tone:0.5+Math.random()*0.5,age:0,ox:Math.cos(beltAng)*beltRx,oy:Math.sin(beltAng)*beltRx*0.36,chunk:isChunk?Math.floor(Math.random()*rockShapes.length):-1,rot:Math.random()*6.28,vr:(Math.random()-0.5)*7});}if(psParts.length>6500)psParts.splice(0,psParts.length-6500);}
-function psTick(dt,rect,hit){if(!psCtx)return;psCtx.setTransform(psDpr,0,0,psDpr,0,0);psCtx.clearRect(0,0,psW,psH);
-if(hit&&(hit.x<0||hit.x>cssW||hit.y<0||hit.y>cssH)){var vx=rect.left+hit.x,vy=rect.top+hit.y;if(vx>-80&&vy>-80&&vx<psW+80&&vy<psH+80){var rr=Math.max(6,Math.min(64,hit.r));var shp0=rockShapes[0];psCtx.save();psCtx.translate(vx,vy);psCtx.rotate(clock*2.3);psCtx.beginPath();shp0.forEach(function(p,i){var px=p[0]*rr,py=p[1]*rr;if(i===0)psCtx.moveTo(px,py);else psCtx.lineTo(px,py);});psCtx.closePath();psCtx.fillStyle="#e9e6dd";psCtx.fill();psCtx.beginPath();shp0.forEach(function(p,i){var px=p[0]*rr*0.55-rr*0.12,py=p[1]*rr*0.55+rr*0.1;if(i===0)psCtx.moveTo(px,py);else psCtx.lineTo(px,py);});psCtx.closePath();psCtx.fillStyle="rgba(0,0,0,.28)";psCtx.fill();psCtx.restore();}}
-if(!psParts.length)return;var aspect=rect.width/Math.max(rect.height,1);var pull=Math.max(0,Math.min(1,(aspect-0.75)/0.6));var bcx=rect.left+(0.5+(0.66-0.5)*pull)*rect.width;var bcy=rect.top+0.47*rect.height;
-for(var i=psParts.length-1;i>=0;i--){var p=psParts[i];p.age+=dt;var u=Math.max(0,Math.min(1,(p.age-0.25)/2.2));var kk2=u*u*3.0;var damp=0.6+1.4*u;var gx=bcx+p.ox,gy=bcy+p.oy;p.vx+=((gx-p.x)*kk2-p.vx*damp)*dt;p.vy+=((gy-p.y)*kk2-p.vy*damp)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;var fade=p.age<3.1?1:Math.max(0,1-(p.age-3.1)/1.5);if(p.age>4.8||(u>=1&&Math.hypot(gx-p.x,gy-p.y)<8)){psParts.splice(i,1);continue;}psCtx.globalAlpha=Math.max(0,Math.min(1,p.tone))*fade;if(p.chunk>=0){var s2=rockShapes[p.chunk%rockShapes.length];psCtx.save();psCtx.translate(p.x,p.y);psCtx.rotate(p.rot);psCtx.beginPath();s2.forEach(function(q,j){var px=q[0]*p.size,py=q[1]*p.size;if(j===0)psCtx.moveTo(px,py);else psCtx.lineTo(px,py);});psCtx.closePath();psCtx.fillStyle="#f2f0ea";psCtx.fill();psCtx.restore();}else{psCtx.fillStyle="#f2f0ea";psCtx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);}}psCtx.globalAlpha=1;}
 function draw(){built.render({time:(fixedTime!==undefined?fixedTime:time),width:width,height:height,dpr:dpr,par:par,quality:quality,tiltOffset:tiltOffset});}
 var ro=new ResizeObserver(function(){resize();if(still)draw();});ro.observe(canvas);
 function onMove(e){if(!interactive)return;if(drag&&e.pointerId===drag.id){if(drag.rock){var r=root.getBoundingClientRect();var now=performance.now();built.drag(e.clientX-r.left,e.clientY-r.top,cssW,cssH,(now-drag.t)/1000);drag.t=now;}else{var st=dragStep(e.clientX-drag.x,e.clientY-drag.y,fling,tiltOffset);fling=st[0];tiltOffset=st[1];}drag.x=e.clientX;drag.y=e.clientY;}var el=e.target;if(el&&el.closest&&el.closest(INTERACTIVE))return;target=pointerToParallax(e.clientX,e.clientY,root.getBoundingClientRect());lastPointer=clock;}
@@ -400,7 +374,7 @@ var onScreen=true;function running(){return onScreen&&!document.hidden&&!still;}
 var io=new IntersectionObserver(function(entries){onScreen=entries[0].isIntersecting;wake();});io.observe(root);
 document.addEventListener("visibilitychange",function(){if(document.hidden){cancelAnimationFrame(raf);raf=0;}else wake();});
 var last=performance.now(),slowFrames=0,sampled=0;
-function frame(now){raf=0;if(!running())return;var raw=now-last;var dt=Math.min(raw/1000,0.05);last=now;clock+=dt;time+=dt*(paramsRef.current.speed+fling);fling=approach(fling,0,dt,drag?0.6:0.8);if(!drag)tiltOffset=approach(tiltOffset,0,dt,0.9);built.step(dt,cssW,cssH);var hit=shatter?built.rockCircle(cssW,cssH):null;var rNow=root.getBoundingClientRect();if(hit){var r=rNow;var hx=r.left+hit.x,hy=r.top+hit.y;var R=hit.r*2.1+30;document.querySelectorAll("[data-shatter]").forEach(function(node){var el=node;if(broken.has(el))return;var b=el.getBoundingClientRect();if(b.width<2||b.height<2)return;var nx=Math.max(b.left,Math.min(hx,b.right));var ny=Math.max(b.top,Math.min(hy,b.bottom));if(Math.hypot(nx-hx,ny-hy)>R)return;var insideHero=b.top>=r.top-6&&b.bottom<=r.bottom+6;if(insideHero){var pts=glyphPoints(el,r,4500);if(pts.length<24||el.hasAttribute("data-shatter-box"))pts=pts.concat(boxPoints(el,r,900));built.burstScreen(pts,hit.x,hit.y,cssW,cssH);}else{var vpts=glyphPoints(el,{left:0,top:0},4500);if(vpts.length<24||el.hasAttribute("data-shatter-box"))vpts=vpts.concat(boxPoints(el,{left:0,top:0},900));psSpawn(vpts,hx,hy);}el.style.visibility="hidden";broken.set(el,clock);});}psTick(dt,rNow,hit);
+function frame(now){raf=0;if(!running())return;var raw=now-last;var dt=Math.min(raw/1000,0.05);last=now;clock+=dt;time+=dt*(paramsRef.current.speed+fling);fling=approach(fling,0,dt,drag?0.6:0.8);if(!drag)tiltOffset=approach(tiltOffset,0,dt,0.9);built.step(dt,cssW,cssH);var hit=shatter?built.rockCircle(cssW,cssH):null;var rNow=root.getBoundingClientRect();if(hit){var r=rNow;var hx=r.left+hit.x,hy=r.top+hit.y;var R=hit.r*2.1+30;document.querySelectorAll("[data-shatter]").forEach(function(node){var el=node;if(broken.has(el))return;var b=el.getBoundingClientRect();if(b.width<2||b.height<2)return;var nx=Math.max(b.left,Math.min(hx,b.right));var ny=Math.max(b.top,Math.min(hy,b.bottom));if(Math.hypot(nx-hx,ny-hy)>R)return;var pts=glyphPoints(el,r,4500);if(pts.length<24||el.hasAttribute("data-shatter-box"))pts=pts.concat(boxPoints(el,r,900));built.burstScreen(pts,hit.x,hit.y,cssW,cssH);el.style.visibility="hidden";broken.set(el,clock);});}
 if(reform>0){broken.forEach(function(at,el){if(clock-at<reform/1000)return;broken.delete(el);el.style.visibility="";try{el.animate([{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)"}],{duration:1400,easing:"ease-out"});}catch(e){}});}
 var idle=clock-lastPointer>4;var goalVal=(target&&!idle)?target:idleDrift(clock);par=[approach(par[0],goalVal[0],dt,1.8),approach(par[1],goalVal[1],dt,1.8)];
 if(sampled<300&&raw<250){sampled++;if(raw>26)slowFrames++;if(sampled%60===0){if(slowFrames>30&&quality>0.55)quality*=0.8;slowFrames=0;}}
