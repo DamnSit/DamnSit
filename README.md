@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://damnsit.github.io/DamnSit/">
-    <img src="./assets/banner.svg?v=8" alt="DamnSit — asteroid belt planet" width="100%">
+    <img src="./assets/banner.svg?v=9" alt="DamnSit — asteroid belt planet" width="100%">
   </a>
 </p>
 
