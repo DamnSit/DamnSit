@@ -1,3 +1,3 @@
 <p align="center">
-  <img src="./assets/banner-enso.svg" alt="Enso brushstroke" width="100%">
+  <img src="./assets/banner-desert.svg" alt="Red desert sun" width="100%">
 </p>
