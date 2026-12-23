@@ -1,3 +1,3 @@
 <p align="center">
-  <img src="./assets/banner-quasicrystal.svg" alt="Quasicrystal interference field" width="100%">
+  <img src="./assets/banner-gate.svg" alt="A slit of light in a black monolith" width="100%">
 </p>
