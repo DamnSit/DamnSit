@@ -1,3 +1,3 @@
 <p align="center">
-  <img src="./assets/banner-ghost.svg" alt="A slit of light in a black monolith" width="100%">
+  <img src="./assets/banner-eclipse.svg" alt="Total eclipse" width="100%">
 </p>
