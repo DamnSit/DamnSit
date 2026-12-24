@@ -1,3 +1,3 @@
 <p align="center">
-  <img src="./assets/banner-cathedral.svg" alt="Flooded cathedral" width="100%">
+  <img src="./assets/banner-aurora.svg" alt="Aurora over black ice" width="100%">
 </p>
