@@ -1,3 +1,3 @@
 <p align="center">
-  <img src="./assets/banner-aurora-vector.svg" alt="Aurora over black ice" width="100%">
+  <img src="./assets/banner-blackhole-vector.svg" alt="Black hole" width="100%">
 </p>
